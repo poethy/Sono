@@ -39,6 +39,16 @@ Stack: Vite + React 19 + TypeScript + Tailwind 4, `@ffmpeg/ffmpeg` (single-threa
 - `src/state/project.ts`: editor state (reducer)
 - `src/components/*`: uploader, crop, timeline, audio panel, preview, export
 
+## Landing
+
+The landing (`/`) shows a browser window with an illustration of the editor (`src/landing/EditorMock.tsx`)
+and, in front of it, a phone with a live WhatsApp-style group chat (`src/landing/ChatDemo.tsx`).
+Below 768 px only the phone is shown. The editor itself lives at `/crear`.
+
+- Demo texts: `src/landing/chatScript.ts`
+- Stickers: `src/landing/stickers.ts`; drop real files in `public/stickers/` and set `src`
+  (animated WebP, GIF or MP4, square 512×512 with a transparent background looks best).
+
 ## Deploy
 
 `dist/` is a plain static site and needs no special headers. Note that `ffmpeg-core.wasm` is about 32 MB: it works on Vercel, Netlify and GitHub Pages, but **Cloudflare Pages rejects files over 25 MB**. If you deploy there, load the core from a CDN instead (change `coreURL`/`wasmURL` in `src/lib/ffmpeg.ts`).
