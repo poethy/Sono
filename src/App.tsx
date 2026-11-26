@@ -68,7 +68,7 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <button onClick={restart} className="flex items-center gap-2 font-bold tracking-tight">
             <img src="/favicon.svg" alt="" className="h-7 w-7" />
-            StickerTalk
+            Sono
           </button>
           <ol className="hidden items-center gap-2 text-sm sm:flex">
             {STEPS.map(([s, label], i) => (
@@ -128,7 +128,7 @@ export default function App() {
       </main>
 
       <footer className="mx-auto max-w-6xl px-4 pb-8 text-center text-xs text-stone-400">
-        StickerTalk no está afiliado a WhatsApp ni a Meta. Tus archivos nunca salen de tu dispositivo.
+        Sono no está afiliado a WhatsApp ni a Meta. Tus archivos nunca salen de tu dispositivo.
       </footer>
     </div>
   )

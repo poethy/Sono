@@ -1,4 +1,4 @@
-# StickerTalk
+# Sono
 
 Web app for making **WhatsApp stickers with sound** from a video, or from an image plus audio. Everything runs in the browser with [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm), so files never leave the user's device.
 
@@ -6,7 +6,7 @@ Web app for making **WhatsApp stickers with sound** from a video, or from an ima
 
 WhatsApp's sound stickers (rolling out in beta since November 2026) have **no public file format or API**. They can only be created inside WhatsApp: *Stickers → Create sticker → pick a video → keep the original sound*. WhatsApp keeps roughly the first 5 seconds of the video's audio.
 
-So StickerTalk prepares the ideal input for that step:
+So Sono prepares the ideal input for that step:
 
 | Output | Details | Use |
 | --- | --- | --- |
@@ -43,4 +43,4 @@ Stack: Vite + React 19 + TypeScript + Tailwind 4, `@ffmpeg/ffmpeg` (single-threa
 
 `dist/` is a plain static site and needs no special headers. Note that `ffmpeg-core.wasm` is about 32 MB: it works on Vercel, Netlify and GitHub Pages, but **Cloudflare Pages rejects files over 25 MB**. If you deploy there, load the core from a CDN instead (change `coreURL`/`wasmURL` in `src/lib/ffmpeg.ts`).
 
-StickerTalk is not affiliated with WhatsApp or Meta.
+Sono is not affiliated with WhatsApp or Meta.
