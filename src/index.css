@@ -45,3 +45,63 @@ body {
 input[type="range"] {
   accent-color: var(--color-brand-600);
 }
+
+/* ---------- Landing chat demo ---------- */
+
+/* Our own faint doodle pattern for the chat background. */
+.chat-wallpaper {
+  background-color: #0b141a;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1.5'%3E%3Ccircle cx='20' cy='22' r='7'/%3E%3Cpath d='M70 15l5 10 11 1-8 7 2 11-10-6-10 6 2-11-8-7 11-1z'/%3E%3Cpath d='M18 80c4-6 12-6 16 0-4 6-12 6-16 0z'/%3E%3Cpath d='M85 75q8-10 16 0t16 0' /%3E%3Crect x='50' y='90' width='14' height='14' rx='3'/%3E%3Cpath d='M100 40l6 6m0-6l-6 6'/%3E%3C/svg%3E");
+}
+
+/* New messages slide up into place. */
+.chat-in {
+  position: relative;
+  animation: chat-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes chat-in {
+  from {
+    top: 14px;
+  }
+  to {
+    top: 0;
+  }
+}
+
+.sticker-emoji {
+  display: inline-block;
+  font-size: 84px;
+  line-height: 1;
+  /* white outline like a die-cut sticker */
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff)
+    drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-in {
+    animation: none !important;
+  }
+}
+
+/* ---------- Landing editor illustration ---------- */
+.mock-playhead {
+  animation: mock-playhead 3.2s linear infinite;
+}
+@keyframes mock-playhead {
+  from { left: 0; }
+  to { left: 100%; }
+}
+.mock-goat {
+  animation: mock-goat 1.6s ease-in-out infinite;
+}
+@keyframes mock-goat {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0); }
+  50% { transform: translateX(-50%) translateY(-6px) rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mock-playhead,
+  .mock-goat {
+    animation: none;
+  }
+}
