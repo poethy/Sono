@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from 'react'
+import { audioOffsetFor, stickerDuration, type Project } from '../state/project'
+
+const SIZE = 220
+
+/** Shows roughly what the sticker will look like and plays the selection in a loop with the chosen audio. */
+export function Preview({ project }: { project: Project }) {
+  const src = project.source!
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const latest = useRef(project)
+  latest.current = project
+  const [playing, setPlaying] = useState(false)
+  const [progress, setProgress] = useState(0)
+
+  const isImage = src.kind === 'image'
+  const hasReplacement = project.audioMode === 'replace' && !!project.audio
+  const duration = isImage && !hasReplacement ? 3 : stickerDuration(project)
+
+  // Show the first frame of the selection while paused.
+  useEffect(() => {
+    if (!playing && videoRef.current) videoRef.current.currentTime = project.trimStart
+  }, [project.trimStart, playing])
+
+  useEffect(() => {
+    if (!playing) return
+    const v = videoRef.current
+    const a = audioRef.current
+    let raf = 0
+    let t0 = 0
+
+    const restart = () => {
+      const p = latest.current
+      if (v) {
+        v.currentTime = p.trimStart
+        void v.play().catch(() => undefined)
+      }
+      if (a && p.audioMode === 'replace' && p.audio) {
+        a.currentTime = p.source!.kind === 'image' ? p.trimStart : audioOffsetFor(p)
+        void a.play().catch(() => undefined)
+      }
+      t0 = performance.now()
+    }
+
+    const tick = () => {
+      const p = latest.current
+      const dur = p.source!.kind === 'image' && !(p.audioMode === 'replace' && p.audio) ? 3 : stickerDuration(p)
+      const elapsed = (performance.now() - t0) / 1000
+      if (elapsed >= dur) restart()
+      // Volume and fade are applied live so slider changes are heard immediately.
+      const fadeLen = Math.min(0.6, dur / 3)
+      const fade = p.fadeOut && elapsed > dur - fadeLen ? Math.max(0, (dur - elapsed) / fadeLen) : 1
+      const vol = Math.min(1, p.volume) * fade
+      if (v) {
+        v.muted = p.audioMode !== 'original'
+        v.volume = vol
+      }
+      if (a) {
+        a.muted = p.audioMode !== 'replace'
+        a.volume = vol
+      }
+      setProgress(Math.min(1, elapsed / dur))
+      raf = requestAnimationFrame(tick)
+    }
+
+    restart()
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      v?.pause()
+      a?.pause()
+      setProgress(0)
+    }
+  }, [playing])
+
+  // Position the media so that only the crop rect is visible.
+  let mediaStyle: React.CSSProperties
+  const crop = project.crop
+  if (project.fit === 'crop' && crop) {
+    const scale = SIZE / crop.width
+    mediaStyle = {
+      position: 'absolute',
+      width: src.width * scale,
+      height: src.height * scale,
+      maxWidth: 'none',
+      left: -crop.x * scale,
+      top: -crop.y * scale,
+    }
+  } else if (project.fit === 'crop') {
+    mediaStyle = { width: '100%', height: '100%', objectFit: 'cover' }
+  } else {
+    mediaStyle = { width: '100%', height: '100%', objectFit: 'contain' }
+  }
+
+  return (
+    <div className="card">
+      <h2 className="mb-3 font-semibold">Vista previa</h2>
+      <div className="flex justify-center rounded-xl bg-[#e9e3d8] p-5 dark:bg-[#1b2a26]">
+        <button
+          type="button"
+          onClick={() => setPlaying((x) => !x)}
+          className="group relative overflow-hidden rounded-lg"
+          style={{ width: SIZE, height: SIZE, backgroundColor: project.fit === 'pad' ? project.padColor : 'transparent' }}
+          aria-label={playing ? 'Pausar vista previa' : 'Reproducir vista previa'}
+        >
+          {isImage ? (
+            <img src={src.url} alt="" style={mediaStyle} draggable={false} />
+          ) : (
+            <video ref={videoRef} src={src.url} style={mediaStyle} playsInline muted preload="auto" />
+          )}
+          {!playing && (
+            <span className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-90 transition group-hover:bg-black/30">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 shadow-lg">
+                <svg className="ml-1 h-6 w-6 text-stone-900" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </span>
+          )}
+          <span className="absolute right-2 bottom-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white">
+            {project.audioMode === 'mute' ? '🔇' : '🔊'} {duration.toFixed(1)} s
+          </span>
+        </button>
+      </div>
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+        <div className="h-full bg-brand-500" style={{ width: `${progress * 100}%` }} />
+      </div>
+      {project.audio && <audio ref={audioRef} src={project.audio.url} preload="auto" />}
+    </div>
+  )
+}
