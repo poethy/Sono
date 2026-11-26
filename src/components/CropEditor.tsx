@@ -49,6 +49,9 @@ export function CropEditor({ project, dispatch }: Props) {
             onCropChange={setCrop}
             onZoomChange={setZoom}
             onCropComplete={(_, px) => dispatch({ type: 'crop', crop: px })}
+            // Only read when the media loads, so this restores the saved position and zoom
+            // when coming back from the export step or from "fit" mode.
+            initialCroppedAreaPixels={project.crop ?? undefined}
             objectFit="contain"
             showGrid
           />
