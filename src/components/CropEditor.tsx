@@ -48,6 +48,8 @@ export function CropEditor({ project, dispatch }: Props) {
             aspect={1}
             onCropChange={setCrop}
             onZoomChange={setZoom}
+            // Fires on every move, so the preview follows the drag/zoom live.
+            onCropAreaChange={(_, px) => dispatch({ type: 'crop', crop: px })}
             onCropComplete={(_, px) => dispatch({ type: 'crop', crop: px })}
             // Only read when the media loads, so this restores the saved position and zoom
             // when coming back from the export step or from "fit" mode.

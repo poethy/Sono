@@ -22,56 +22,113 @@ export function Preview({ project }: { project: Project }) {
     if (!playing && videoRef.current) videoRef.current.currentTime = project.trimStart
   }, [project.trimStart, playing])
 
+  /** Set while playing: jumps back to the start of the selection. */
+  const restartRef = useRef<(() => void) | null>(null)
+
   useEffect(() => {
     if (!playing) return
-    const v = videoRef.current
-    const a = audioRef.current
     let raf = 0
     let t0 = 0
+    let lastProgress = -1
+
+    const usesReplacement = (p: Project) => p.audioMode === 'replace' && !!p.audio
 
     const restart = () => {
       const p = latest.current
+      // Elements are read each time: the <audio> appears or changes when an audio clip is picked mid-playback.
+      const v = videoRef.current
+      const a = audioRef.current
       if (v) {
         v.currentTime = p.trimStart
         void v.play().catch(() => undefined)
       }
-      if (a && p.audioMode === 'replace' && p.audio) {
-        a.currentTime = p.source!.kind === 'image' ? p.trimStart : audioOffsetFor(p)
-        void a.play().catch(() => undefined)
+      if (a) {
+        if (usesReplacement(p)) {
+          a.currentTime = p.source!.kind === 'image' ? p.trimStart : audioOffsetFor(p)
+          void a.play().catch(() => undefined)
+        } else {
+          a.pause()
+        }
       }
       t0 = performance.now()
+    }
+    restartRef.current = restart
+
+    /**
+     * Position inside the selection, taken from the media element itself rather than a wall clock,
+     * so a slow seek never makes the loop restart before the video has actually moved.
+     */
+    const elapsedOf = (p: Project) => {
+      const v = videoRef.current
+      const a = audioRef.current
+      if (p.source!.kind === 'video' && v) return v.currentTime - p.trimStart
+      if (a && usesReplacement(p)) return a.currentTime - p.trimStart
+      return (performance.now() - t0) / 1000
     }
 
     const tick = () => {
       const p = latest.current
-      const dur = p.source!.kind === 'image' && !(p.audioMode === 'replace' && p.audio) ? 3 : stickerDuration(p)
-      const elapsed = (performance.now() - t0) / 1000
-      if (elapsed >= dur) restart()
+      const v = videoRef.current
+      const a = audioRef.current
+      const dur = p.source!.kind === 'image' && !usesReplacement(p) ? 3 : stickerDuration(p)
+      const elapsed = elapsedOf(p)
+      const seeking = !!(v?.seeking || a?.seeking)
+      // Restart at the end of the selection, or right away when the playhead falls outside it
+      // because the user moved the fragment.
+      if (!seeking && (elapsed >= dur || elapsed < -0.25 || v?.ended)) restart()
+
       // Volume and fade are applied live so slider changes are heard immediately.
+      const clamped = Math.min(dur, Math.max(0, elapsed))
       const fadeLen = Math.min(0.6, dur / 3)
-      const fade = p.fadeOut && elapsed > dur - fadeLen ? Math.max(0, (dur - elapsed) / fadeLen) : 1
+      const fade = p.fadeOut && clamped > dur - fadeLen ? Math.max(0, (dur - clamped) / fadeLen) : 1
       const vol = Math.min(1, p.volume) * fade
       if (v) {
         v.muted = p.audioMode !== 'original'
         v.volume = vol
       }
       if (a) {
-        a.muted = p.audioMode !== 'replace'
+        a.muted = !usesReplacement(p)
         a.volume = vol
       }
-      setProgress(Math.min(1, elapsed / dur))
+      // Only re-render when the bar visibly moves.
+      const progress = Math.round((clamped / dur) * 200) / 200
+      if (progress !== lastProgress) {
+        lastProgress = progress
+        setProgress(progress)
+      }
       raf = requestAnimationFrame(tick)
     }
 
     restart()
     raf = requestAnimationFrame(tick)
     return () => {
+      restartRef.current = null
       cancelAnimationFrame(raf)
-      v?.pause()
-      a?.pause()
+      videoRef.current?.pause()
+      audioRef.current?.pause()
       setProgress(0)
     }
   }, [playing])
+
+  // When the fragment or the audio changes during playback, start the loop over from the new start
+  // (debounced, so dragging a handle doesn't restart on every pixel).
+  const settingsKey = [
+    project.trimStart,
+    project.trimEnd,
+    audioOffsetFor(project),
+    project.audioMode,
+    project.audio?.url ?? '',
+  ].join('|')
+  const lastKey = useRef(settingsKey)
+  useEffect(() => {
+    if (!playing || lastKey.current === settingsKey) {
+      lastKey.current = settingsKey
+      return
+    }
+    lastKey.current = settingsKey
+    const id = setTimeout(() => restartRef.current?.(), 150)
+    return () => clearTimeout(id)
+  }, [settingsKey, playing])
 
   // Position the media so that only the crop rect is visible.
   let mediaStyle: React.CSSProperties
