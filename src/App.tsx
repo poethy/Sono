@@ -19,7 +19,7 @@ const STEPS: [Step, string][] = [
   ['export', 'Descargar'],
 ]
 
-export default function App() {
+export default function App({ onHome }: { onHome: () => void }) {
   const [project, dispatch] = useReducer(reducer, initialProject)
   const [step, setStep] = useState<Step>('upload')
   const [engine, setEngine] = useState<Engine>('loading')
@@ -66,7 +66,13 @@ export default function App() {
     <div className="min-h-screen">
       <header className="border-b border-stone-200 bg-white/80 backdrop-blur dark:border-stone-800 dark:bg-stone-950/80">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <button onClick={restart} className="flex items-center gap-2 font-bold tracking-tight">
+          <button
+            onClick={() => {
+              restart()
+              onHome()
+            }}
+            className="flex items-center gap-2 font-bold tracking-tight"
+          >
             <img src="/favicon.svg" alt="" className="h-7 w-7" />
             Sono
           </button>
