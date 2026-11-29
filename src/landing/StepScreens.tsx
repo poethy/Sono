@@ -3,6 +3,8 @@
  * one screen per step. Laid out at the phone's logical width (390 px), static apart from
  * light CSS loops. They illustrate the flow; they do not run the real editor.
  */
+import { useT } from '../i18n'
+import { landingText } from '../i18n/landing'
 import { CROP_X, Frame, VIDEO_H, VIDEO_W } from './EditorMock'
 
 const VOLT = '#cdf24a'
@@ -38,10 +40,11 @@ function Title({ kicker, children }: { kicker: string; children: React.ReactNode
 const shell = 'flex h-full flex-col bg-[#11110f] text-white'
 
 export function UploadScreen() {
+  const t = useT(landingText).phone
   return (
     <div className={shell}>
       <AppBar step={0} />
-      <Title kicker="Paso 1">Sube un video o una imagen</Title>
+      <Title kicker={t.step(1)}>{t.uploadTitle}</Title>
       <div className="mx-5 flex flex-1 flex-col items-center justify-center gap-3 rounded-[28px] border-2 border-dashed border-white/15 bg-white/[0.03] text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: VOLT }}>
           <svg viewBox="0 0 24 24" className="h-7 w-7 text-[#11110f]" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
@@ -49,8 +52,8 @@ export function UploadScreen() {
             <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" strokeLinecap="round" />
           </svg>
         </div>
-        <div className="text-[17px] font-semibold">Toca para elegir</div>
-        <div className="px-8 text-[12.5px] text-white/45">MP4, MOV, WebM, PNG, JPG o GIF</div>
+        <div className="text-[17px] font-semibold">{t.tapToChoose}</div>
+        <div className="px-8 text-[12.5px] text-white/45">{t.formats}</div>
       </div>
       {/* the file being read */}
       <div className="mx-5 mt-4 mb-10 flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3">
@@ -61,7 +64,7 @@ export function UploadScreen() {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex justify-between text-[13px]">
-            <span className="truncate font-medium">cabra_gritando.mp4</span>
+            <span className="truncate font-medium">{t.fileName}</span>
             <span className="text-white/45">12 s</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -74,12 +77,13 @@ export function UploadScreen() {
 }
 
 export function TrimScreen() {
+  const t = useT(landingText).phone
   const frameW = 350
   const k = frameW / VIDEO_W
   return (
     <div className={shell}>
       <AppBar step={1} />
-      <Title kicker="Paso 2">Recorta el momento justo</Title>
+      <Title kicker={t.step(2)}>{t.trimTitle}</Title>
       {/* crop */}
       <div className="relative mx-5 overflow-hidden rounded-[22px] bg-black" style={{ height: VIDEO_H * k }}>
         <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `scale(${k})`, width: VIDEO_W, height: VIDEO_H }}>
@@ -95,7 +99,7 @@ export function TrimScreen() {
         </div>
       </div>
       <div className="mx-5 mt-3 flex items-center gap-3 text-[12px] text-white/50">
-        <span>Zoom</span>
+        <span>{t.zoom}</span>
         <div className="relative h-1 flex-1 rounded-full bg-white/15">
           <div className="absolute inset-y-0 left-0 w-[35%] rounded-full bg-white/70" />
           <div className="absolute top-1/2 left-[35%] h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
@@ -105,7 +109,7 @@ export function TrimScreen() {
       {/* timeline */}
       <div className="mx-5 mt-auto mb-10 rounded-[22px] bg-white/[0.06] p-4">
         <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-[13px] font-medium">Fragmento</span>
+          <span className="text-[13px] font-medium">{t.clip}</span>
           <span className="font-mono text-[12px] text-white/50 tabular-nums">
             1.2 s – 4.4 s · <b style={{ color: VOLT }}>3.2 s</b>
           </span>
@@ -126,19 +130,20 @@ export function TrimScreen() {
           <div className="absolute inset-y-0 left-[14%] w-3 -translate-x-1/2 rounded-md" style={{ background: VOLT }} />
           <div className="absolute inset-y-0 left-[50%] w-3 -translate-x-1/2 rounded-md" style={{ background: VOLT }} />
         </div>
-        <div className="mt-3 text-[11.5px] text-white/40">Máximo 5 segundos</div>
+        <div className="mt-3 text-[11.5px] text-white/40">{t.maxSeconds}</div>
       </div>
     </div>
   )
 }
 
 export function SoundScreen() {
+  const t = useT(landingText).phone
   return (
     <div className={shell}>
       <AppBar step={2} />
-      <Title kicker="Paso 3">Elige cómo suena</Title>
+      <Title kicker={t.step(3)}>{t.soundTitle}</Title>
       <div className="mx-5 grid grid-cols-2 gap-1.5 rounded-2xl bg-white/[0.06] p-1.5 text-[13px]">
-        {['Del video', 'Otro audio', 'Micrófono', 'Sin sonido'].map((o, i) => (
+        {t.soundOptions.map((o, i) => (
           <span
             key={o}
             className={`rounded-xl py-2.5 text-center ${i === 2 ? 'font-semibold text-[#11110f]' : 'text-white/55'}`}
@@ -171,7 +176,7 @@ export function SoundScreen() {
 
       <div className="mx-5 mt-5 space-y-4 rounded-[22px] bg-white/[0.06] p-4 text-[13px]">
         <div className="flex items-center gap-3">
-          <span className="w-16 text-white/60">Volumen</span>
+          <span className="w-16 text-white/60">{t.volume}</span>
           <div className="relative h-1 flex-1 rounded-full bg-white/15">
             <div className="absolute inset-y-0 left-0 w-[60%] rounded-full" style={{ background: VOLT }} />
             <div className="absolute top-1/2 left-[60%] h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
@@ -179,7 +184,7 @@ export function SoundScreen() {
           <span className="w-10 text-right font-mono text-white/70">120%</span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-white/60">Desvanecer al final</span>
+          <span className="text-white/60">{t.fadeOut}</span>
           <span className="relative h-6 w-10 rounded-full" style={{ background: VOLT }}>
             <span className="absolute top-0.5 right-0.5 h-5 w-5 rounded-full bg-[#11110f]" />
           </span>

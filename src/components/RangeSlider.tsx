@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useT } from '../i18n'
+import { editorText } from '../i18n/editor'
 import { formatSeconds } from '../lib/media'
 
 interface Props {
@@ -49,6 +51,7 @@ function Wave({ peaks, className }: { peaks: number[]; className: string }) {
 
 /** Timeline with two handles; the selected region can also be dragged as a whole. */
 export function RangeSlider({ total, start, end, min, max, onChange, thumbnails, peaks, label }: Props) {
+  const text = useT(editorText).slider
   const track = useRef<HTMLDivElement>(null)
   const mapRef = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -191,7 +194,7 @@ export function RangeSlider({ total, start, end, min, max, onChange, thumbnails,
             key={k}
             role="slider"
             tabIndex={0}
-            aria-label={k === 'start' ? 'Inicio' : 'Fin'}
+            aria-label={k === 'start' ? text.start : text.end}
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={k === 'start' ? start : end}
@@ -209,7 +212,7 @@ export function RangeSlider({ total, start, end, min, max, onChange, thumbnails,
 
       {zoomed && (
         <div className="mt-3 flex items-center gap-2">
-          <button type="button" className="btn-ghost shrink-0 px-3 py-1.5 text-xs tabular-nums" onClick={() => nudge(-1)} aria-label="Mover 1 segundo atrás">
+          <button type="button" className="btn-ghost shrink-0 px-3 py-1.5 text-xs tabular-nums" onClick={() => nudge(-1)} aria-label={text.back}>
             −1 s
           </button>
           {/* mini-map of the whole file */}
@@ -219,23 +222,30 @@ export function RangeSlider({ total, start, end, min, max, onChange, thumbnails,
             onPointerDown={mapDown}
             onPointerMove={(e) => e.buttons && mapMove(e)}
             role="slider"
-            aria-label="Posición en el audio completo"
+            aria-label={text.map}
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={start}
           >
+            {thumbnails && thumbnails.length > 0 && (
+              <div className="pointer-events-none absolute inset-0 flex opacity-70">
+                {thumbnails.map((src, i) => (
+                  <img key={i} src={src} alt="" className="h-full min-w-0 flex-1 object-cover" draggable={false} />
+                ))}
+              </div>
+            )}
             {peaks && peaks.length > 0 && <Wave peaks={peaks} className="pointer-events-none absolute inset-0 h-full w-full text-stone-400 dark:text-stone-600" />}
             {/* the part shown in the track above */}
             <div className="pointer-events-none absolute inset-y-0 border-x border-stone-500/60 bg-white/25 dark:bg-white/10" style={{ left: mapPct(view), width: mapPct(span) }} />
             {/* the selection */}
             <div className="pointer-events-none absolute inset-y-0 min-w-[3px] rounded-sm bg-brand-500" style={{ left: mapPct(start), width: mapPct(length) }} />
           </div>
-          <button type="button" className="btn-ghost shrink-0 px-3 py-1.5 text-xs tabular-nums" onClick={() => nudge(1)} aria-label="Mover 1 segundo adelante">
+          <button type="button" className="btn-ghost shrink-0 px-3 py-1.5 text-xs tabular-nums" onClick={() => nudge(1)} aria-label={text.forward}>
             +1 s
           </button>
         </div>
       )}
-      {zoomed && <p className="mt-1.5 text-center text-[11px] text-stone-400">Toca la barra de abajo para saltar a otra parte del audio</p>}
+      {zoomed && <p className="mt-1.5 text-center text-[11px] text-stone-400">{text.mapHint}</p>}
     </div>
   )
 }

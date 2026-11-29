@@ -1,5 +1,7 @@
-import { useState, type Dispatch } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type RefObject } from 'react'
 import Cropper from 'react-easy-crop'
+import { useT } from '../i18n'
+import { editorText } from '../i18n/editor'
 import type { Action, Project } from '../state/project'
 
 interface Props {
@@ -7,20 +9,60 @@ interface Props {
   dispatch: Dispatch<Action>
 }
 
+/**
+ * Makes the video inside `box` play only the chosen clip, in a loop, so the framing view follows
+ * the trim live. Moving the start jumps there; moving only the end replays its last moments so
+ * you can see where it cuts.
+ */
+function useClipLoop(box: RefObject<HTMLDivElement | null>, start: number, end: number, active: boolean, remountKey: string) {
+  const prev = useRef({ start, end })
+
+  // Seek when the clip changes.
+  useEffect(() => {
+    const video = box.current?.querySelector('video')
+    if (!active || !video || end <= start) return
+    const p = prev.current
+    const target = start !== p.start || end === p.end ? start : Math.max(start, end - 0.4)
+    prev.current = { start, end }
+    const seek = () => {
+      video.currentTime = target
+      void video.play().catch(() => undefined)
+    }
+    if (video.readyState >= 1) seek()
+    else video.addEventListener('loadedmetadata', seek, { once: true })
+  }, [box, start, end, active, remountKey])
+
+  // Keep playback inside the clip. Checked every frame: timeupdate fires too rarely for a 1–5 s loop.
+  useEffect(() => {
+    if (!active) return
+    let frame = 0
+    const tick = () => {
+      const video = box.current?.querySelector('video')
+      if (video && end > start && (video.currentTime >= end || video.currentTime < start - 0.05)) video.currentTime = start
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [box, start, end, active, remountKey])
+}
+
 export function CropEditor({ project, dispatch }: Props) {
   const src = project.source!
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
+  const t = useT(editorText).crop
+  const box = useRef<HTMLDivElement>(null)
+  useClipLoop(box, project.trimStart, project.trimEnd, src.kind === 'video', project.fit)
 
   return (
     <div className="card">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Encuadre</h2>
+        <h2 className="font-semibold">{t.title}</h2>
         <div className="flex rounded-xl bg-stone-100 p-1 text-sm dark:bg-stone-800" role="radiogroup">
           {(
             [
-              ['crop', 'Recortar'],
-              ['pad', 'Ajustar con bordes'],
+              ['crop', t.crop],
+              ['pad', t.pad],
             ] as const
           ).map(([v, label]) => (
             <button
@@ -38,7 +80,7 @@ export function CropEditor({ project, dispatch }: Props) {
         </div>
       </div>
 
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-stone-900">
+      <div ref={box} className="relative aspect-square w-full overflow-hidden rounded-xl bg-stone-900">
         {project.fit === 'crop' ? (
           <Cropper
             {...(src.kind === 'video' ? { video: src.url } : { image: src.url })}
@@ -70,7 +112,7 @@ export function CropEditor({ project, dispatch }: Props) {
 
       {project.fit === 'crop' ? (
         <label className="mt-3 flex items-center gap-3 text-sm">
-          <span className="w-12 text-stone-500">Zoom</span>
+          <span className="w-12 text-stone-500">{t.zoom}</span>
           <input
             type="range"
             min={1}
@@ -83,19 +125,19 @@ export function CropEditor({ project, dispatch }: Props) {
         </label>
       ) : (
         <label className="mt-3 flex items-center gap-3 text-sm">
-          <span className="text-stone-500">Color de borde (MP4)</span>
+          <span className="text-stone-500">{t.padColor}</span>
           <input
             type="color"
             value={project.padColor}
             onChange={(e) => dispatch({ type: 'padColor', color: e.target.value })}
             className="h-8 w-12 cursor-pointer rounded border border-stone-300"
           />
-          <span className="text-xs text-stone-400">El WebP usa bordes transparentes.</span>
+          <span className="text-xs text-stone-400">{t.webpTransparent}</span>
         </label>
       )}
       <p className="mt-2 text-xs text-stone-400">
-        <span className="pointer-coarse:hidden">Arrastra para mover el cuadro y usa el zoom o la rueda del ratón para acercar.</span>
-        <span className="hidden pointer-coarse:inline">Arrastra para mover el cuadro y pellizca o usa el zoom para acercar.</span>
+        <span className="pointer-coarse:hidden">{t.hintMouse}</span>
+        <span className="hidden pointer-coarse:inline">{t.hintTouch}</span>
       </p>
     </div>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import App from './App'
+import { LangProvider } from './i18n'
 import { Landing } from './landing/Landing'
 
 const EDITOR_PATH = '/crear'
@@ -20,6 +21,9 @@ export default function Root() {
     window.scrollTo(0, 0)
   }
 
-  if (path.startsWith(EDITOR_PATH)) return <App onHome={() => navigate('/')} />
-  return <Landing onCreate={() => navigate(EDITOR_PATH)} />
+  return (
+    <LangProvider>
+      {path.startsWith(EDITOR_PATH) ? <App onHome={() => navigate('/')} /> : <Landing onCreate={() => navigate(EDITOR_PATH)} />}
+    </LangProvider>
+  )
 }

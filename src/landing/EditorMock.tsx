@@ -1,3 +1,6 @@
+import { useT } from '../i18n'
+import { landingText } from '../i18n/landing'
+
 /**
  * Illustration of the Sono editor inside a browser window, for the landing hero.
  * Static markup with a couple of light animations; it does not run the real editor.
@@ -87,6 +90,7 @@ export function EditorMock({ screenRef, illustrationRef, overlay, overlayRef }: 
 }
 
 function EditorIllustration() {
+  const t = useT(landingText).mock
   return (
       <div className="h-full overflow-hidden bg-stone-50 text-stone-900">
         {/* app header */}
@@ -96,7 +100,7 @@ function EditorIllustration() {
             sono
           </div>
           <div className="flex items-center gap-1.5 text-[10px]">
-            {['Subir', 'Editar', 'Descargar'].map((s, i) => (
+            {t.steps.map((s, i) => (
               <span key={s} className="flex items-center gap-1">
                 <span
                   className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold ${
@@ -115,7 +119,7 @@ function EditorIllustration() {
         <div className="grid grid-cols-[1fr_230px] gap-3 p-3">
           {/* left: crop + timeline */}
           <div className="space-y-3">
-            <Card title="Encuadre">
+            <Card title={t.crop}>
               <div className="relative h-[196px] overflow-hidden rounded-lg bg-stone-900">
                 {/* the video, letterboxed, with everything outside the square crop dimmed */}
                 <div className="absolute top-0 left-1/2" style={{ width: VIDEO_W, height: VIDEO_H, marginLeft: -VIDEO_W / 2 }}>
@@ -131,9 +135,9 @@ function EditorIllustration() {
                 </div>
               </div>
             </Card>
-            <Card title="Fragmento">
+            <Card title={t.clip}>
               <div className="mb-1.5 flex justify-between text-[9px] text-stone-500">
-                <span>Arrastra los bordes o la selección</span>
+                <span>{t.dragHint}</span>
                 <span className="tabular-nums">
                   1.2 s – 4.4 s · <b className="text-brand-700">3.2 s</b>
                 </span>
@@ -159,7 +163,7 @@ function EditorIllustration() {
 
           {/* right: preview + sound + action (partly behind the phone) */}
           <div className="space-y-3">
-            <Card title="Vista previa">
+            <Card title={t.preview}>
               <div className="flex justify-center rounded-lg bg-[#e9e3d8] p-2.5">
                 <div className="relative overflow-hidden rounded-md">
                   <Cropped size={92} />
@@ -167,11 +171,11 @@ function EditorIllustration() {
                 </div>
               </div>
             </Card>
-            <Card title="Sonido">
+            <Card title={t.sound}>
               <div className="grid grid-cols-3 gap-0.5 rounded-lg bg-stone-100 p-0.5 text-[8.5px]">
-                <span className="rounded-md px-1 py-1 text-center text-stone-500">Del video</span>
-                <span className="rounded-md bg-white px-1 py-1 text-center font-medium shadow-sm">Otro audio</span>
-                <span className="rounded-md px-1 py-1 text-center text-stone-500">Sin sonido</span>
+                <span className="rounded-md px-1 py-1 text-center text-stone-500">{t.fromVideo}</span>
+                <span className="rounded-md bg-white px-1 py-1 text-center font-medium shadow-sm">{t.otherAudio}</span>
+                <span className="rounded-md px-1 py-1 text-center text-stone-500">{t.noSound}</span>
               </div>
               <div className="relative mt-2 flex h-8 items-center gap-px rounded-md bg-stone-200 px-1">
                 {WAVE.map((h, i) => (
@@ -180,7 +184,7 @@ function EditorIllustration() {
                 <div className="absolute inset-y-0 left-[20%] w-[38%] rounded border-y-2 border-brand-500 bg-brand-500/10" />
               </div>
             </Card>
-            <div className="rounded-full bg-ink py-2 text-center text-[11px] font-semibold text-paper">Crear sticker</div>
+            <div className="rounded-full bg-ink py-2 text-center text-[11px] font-semibold text-paper">{t.create}</div>
           </div>
         </div>
       </div>

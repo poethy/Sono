@@ -4,6 +4,8 @@ import { Phone } from './Phone'
 import { lerp, range, scrollToY, useScrollProgress } from './scroll'
 import { SoundScreen, TrimScreen, UploadScreen } from './StepScreens'
 import { STICKERS } from './stickers'
+import { useT } from '../i18n'
+import { landingText } from '../i18n/landing'
 
 /**
  * The hero and "Cómo funciona" as one pinned scene, scrubbed by scroll:
@@ -18,13 +20,6 @@ const STEP_LEN = (1 - INTRO_END) / 4
 const MOBILE_PHONE_TOP = 140
 /** Blur filters are costly to repaint on phones, so they're only used with a mouse. */
 const fancy = () => window.matchMedia('(pointer: fine)').matches
-
-const STEPS = [
-  { tab: 'Sube', left: 'Sube', right: ['tu', 'video'], text: 'Un video con audio, o una imagen a la que luego le pones sonido.' },
-  { tab: 'Recorta', left: 'Recorta', right: ['el', 'momento'], text: 'Encuádralo en cuadrado y quédate con hasta 5 segundos.' },
-  { tab: 'Suena', left: 'Ponle', right: ['tu', 'sonido'], text: 'El audio original, otro archivo o tu voz con el micrófono. Súbele el volumen o desvanécelo.' },
-  { tab: 'Envía', left: 'Mándalo', right: ['al', 'chat'], text: 'Descarga el video y conviértelo en sticker desde WhatsApp. Que suene en el grupo.' },
-]
 
 /** Stickers floating around the headline; `dx`/`dy` is where they fly off to when you scroll. */
 const FLOATERS = [
@@ -62,6 +57,7 @@ function EqPill() {
 
 function FloatingSticker({ id, className, rot, d }: { id: string; className: string; rot: number; d: string }) {
   const s = STICKERS[id]
+  const t = useT(landingText)
   return (
     <div className={`float-sticker ${className}`} style={{ ['--d' as string]: d } as CSSProperties}>
       <div className="sticker-art relative" style={{ transform: `rotate(${rot}deg)` }}>
@@ -73,7 +69,7 @@ function FloatingSticker({ id, className, rot, d }: { id: string; className: str
         />
         <span className="absolute -top-2.5 -right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-ink text-volt shadow-lg">
           <span className="sound-ring absolute inset-0 rounded-full border-2 border-ink" />
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-label="Sticker con sonido">
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-label={t.hero.soundSticker}>
             <path d="M4 9v6h4l5 4V5L8 9H4z" />
             <path d="M16 8.5c1.3 1 2 2.2 2 3.5s-.7 2.5-2 3.5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
           </svg>
@@ -84,6 +80,8 @@ function FloatingSticker({ id, className, rot, d }: { id: string; className: str
 }
 
 export function Story({ onCreate }: { onCreate: () => void }) {
+  const t = useT(landingText)
+  const STEPS = t.steps.items
   const section = useRef<HTMLElement>(null)
   const ink = useRef<HTMLDivElement>(null)
   const hero = useRef<HTMLDivElement>(null)
@@ -143,7 +141,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
   const fg = sound ? 'text-ink' : 'text-paper'
 
   return (
-    <section ref={section} id="como-funciona" className="relative h-[560vh]" aria-label="Cómo funciona">
+    <section ref={section} id="como-funciona" className="relative h-[560vh]" aria-label={t.steps.label}>
       <div className="sticky top-0 h-svh overflow-hidden bg-paper">
         {/* backgrounds: paper → ink (scrubbed), volt during the sound step (eased) */}
         <div ref={ink} className="absolute inset-0 bg-ink opacity-0" />
@@ -196,31 +194,30 @@ export function Story({ onCreate }: { onCreate: () => void }) {
         <div ref={hero} className="absolute inset-0 flex flex-col items-center px-4 pt-[max(104px,15svh)] text-ink will-change-transform">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/50 py-1.5 pr-3.5 pl-2 font-mono text-[11px] tracking-[0.12em] uppercase">
             <span className="h-2 w-2 rounded-full bg-wa shadow-[0_0_0_3px_rgba(37,211,102,0.25)]" />
-            Nuevo en WhatsApp
+            {t.hero.badge}
           </div>
           <h1
             className="font-display text-center leading-[0.84] font-extrabold tracking-[-0.045em]"
             style={{ fontSize: 'clamp(34px, min(13vw, 18.5svh), 188px)' }}
           >
-            <span className="block">Stickers</span>
+            <span className="block">{t.hero.line1}</span>
             <span className="flex items-center justify-center gap-[0.14em]">
-              que <EqPill /> suenan.
+              {t.hero.line2Before} <EqPill /> {t.hero.line2After}
             </span>
           </h1>
           <p className="mt-6 max-w-[34rem] text-center text-[15px] leading-relaxed text-ink/65 sm:text-[17px]">
-            Convierte cualquier video en un sticker con sonido para WhatsApp. Gratis, sin cuenta y sin que tus archivos salgan de tu
-            dispositivo.
+            {t.hero.sub}
           </p>
           <div className="mt-7 flex items-center gap-5">
             <button
               onClick={onCreate}
               className="group inline-flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 text-[15px] font-semibold text-paper transition hover:scale-[1.03] active:scale-[0.98]"
             >
-              Crea el tuyo
+              {t.hero.cta}
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-volt text-ink transition group-hover:rotate-[-45deg]">→</span>
             </button>
             <button onClick={() => goTo(0)} className="text-[15px] font-medium text-ink/70 underline-offset-4 hover:text-ink hover:underline">
-              Cómo funciona ↓
+              {t.hero.how}
             </button>
           </div>
         </div>
@@ -301,7 +298,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
           className={`absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-ink-2/90 p-1.5 text-[13px] ring-1 ring-white/10 transition-all duration-500 lg:flex ${
             step >= 0 ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
           }`}
-          aria-label="Pasos"
+          aria-label={t.steps.tabsLabel}
         >
           {STEPS.map((s, i) => (
             <button
@@ -313,7 +310,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
             </button>
           ))}
           <button onClick={onCreate} className="ml-1 rounded-full bg-volt px-4 py-2 font-semibold text-ink transition hover:brightness-95">
-            Crear sticker
+            {t.steps.create}
           </button>
         </nav>
       </div>

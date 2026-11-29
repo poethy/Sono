@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_HANDLE, GITHUB_ICON_PATH, GITHUB_PROFILE_URL, REPO_URL } from '../lib/credits'
+import { LangToggle, useT } from '../i18n'
+import { landingText } from '../i18n/landing'
 import { EditorMock } from './EditorMock'
 import {
   CROSSFADE_MS,
@@ -98,6 +100,7 @@ function GitHubIcon() {
 }
 
 function Nav({ onCreate, navRef }: { onCreate: () => void; navRef: (el: HTMLElement | null) => void }) {
+  const t = useT(landingText).nav
   const toSteps = () => {
     const el = document.getElementById('como-funciona')
     if (el) scrollToY(el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * 0.17)
@@ -111,23 +114,27 @@ function Nav({ onCreate, navRef }: { onCreate: () => void; navRef: (el: HTMLElem
       <div className="mx-auto flex max-w-[1100px] items-center justify-between rounded-full bg-paper/95 py-1.5 pr-1.5 pl-4 lg:bg-paper/80 text-ink shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] ring-1 ring-ink/10 lg:backdrop-blur-xl">
         <button onClick={() => scrollToY(0)} className="font-display flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em]">
           <img src="/favicon.svg" alt="" className="h-7 w-7" />
-          sono
+          {/* on the narrowest phones the logo alone leaves room for the language switch */}
+          <span className="max-[359px]:sr-only">sono</span>
         </button>
         <nav className="hidden items-center gap-7 text-[14px] text-ink/70 md:flex">
           <button onClick={toSteps} className="transition hover:text-ink">
-            Cómo funciona
+            {t.how}
           </button>
           <button onClick={toWhy} className="transition hover:text-ink">
-            Por qué Sono
+            {t.why}
           </button>
         </nav>
-        <button
-          onClick={onCreate}
-          className="group inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-semibold text-paper transition hover:bg-ink-2"
-        >
-          Crear sticker
-          <Arrow className="h-4 w-4 transition group-hover:translate-x-0.5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <LangToggle light />
+          <button
+            onClick={onCreate}
+            className="group inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-semibold whitespace-nowrap text-paper transition hover:bg-ink-2"
+          >
+            {t.create}
+            <Arrow className="h-4 w-4 transition group-hover:translate-x-0.5 max-[359px]:hidden" />
+          </button>
+        </div>
       </div>
     </header>
   )
@@ -144,6 +151,7 @@ export function Landing({ onCreate }: { onCreate: () => void }) {
   const fading = useRef<(HTMLElement | null)[]>([])
   const running = useRef(false)
   const [showUploadPage, setShowUploadPage] = useState(false)
+  const t = useT(landingText)
 
   useReveal(closing)
   // Undo the scroll lock from the transition once the landing is gone.
@@ -217,27 +225,27 @@ export function Landing({ onCreate }: { onCreate: () => void }) {
         <section ref={closing} className="relative overflow-hidden bg-ink px-4 pt-24 pb-20 text-paper md:pt-32 md:pb-28">
           <div className="mx-auto flex max-w-[1280px] flex-col items-center">
             <div ref={(el) => void (fading.current[0] = el)} className="reveal mb-6 font-mono text-[12px] tracking-[0.2em] text-paper/50 uppercase">
-              Tu turno
+              {t.closing.kicker}
             </div>
             <h2
               ref={(el) => void (fading.current[1] = el)}
               className="reveal font-display text-center leading-[0.84] font-extrabold tracking-[-0.045em]"
               style={{ fontSize: 'clamp(56px, 11vw, 196px)' }}
             >
-              Crea el <span className="text-volt">tuyo.</span>
+              {t.closing.titleBefore} <span className="text-volt">{t.closing.titleAccent}</span>
             </h2>
             <p
               ref={(el) => void (fading.current[2] = el)}
               className="reveal mt-6 max-w-[30rem] text-center text-[16px] leading-relaxed text-paper/60"
             >
-              Sube un video, recorta el momento y elige el sonido. En menos de un minuto lo tienes en el grupo.
+              {t.closing.text}
             </p>
             <button
               ref={(el) => void (fading.current[3] = el)}
               onClick={playIntro}
               className="reveal group mt-8 inline-flex items-center gap-3 rounded-full bg-volt py-2 pr-2 pl-7 text-[16px] font-semibold text-ink transition hover:scale-[1.03] active:scale-[0.98]"
             >
-              Abrir el editor
+              {t.closing.cta}
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-volt transition group-hover:rotate-[-45deg]">
                 <Arrow className="h-5 w-5" />
               </span>
@@ -255,7 +263,7 @@ export function Landing({ onCreate }: { onCreate: () => void }) {
         {/* credits */}
         <div className="mx-auto flex max-w-[1280px] flex-col gap-6 border-t border-white/10 py-10 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="mb-3 font-mono text-[12px] tracking-[0.2em] text-paper/45 uppercase">Diseño y desarrollo</div>
+            <div className="mb-3 font-mono text-[12px] tracking-[0.2em] text-paper/45 uppercase">{t.footer.credit}</div>
             <a
               href={AUTHOR_URL}
               target="_blank"
@@ -274,7 +282,7 @@ export function Landing({ onCreate }: { onCreate: () => void }) {
               className="inline-flex items-center gap-2.5 rounded-full bg-volt py-2.5 pr-5 pl-4 text-[14px] font-semibold text-ink transition hover:brightness-95"
             >
               <GitHubIcon />
-              Código abierto · Ver en GitHub
+              {t.footer.repo}
             </a>
             <a
               href={GITHUB_PROFILE_URL}
@@ -287,8 +295,8 @@ export function Landing({ onCreate }: { onCreate: () => void }) {
           </div>
         </div>
         <div className="mx-auto flex max-w-[1280px] flex-col gap-3 border-t border-white/10 pt-6 text-[13px] text-paper/45 md:flex-row md:justify-between">
-          <span>Sono no está afiliado a WhatsApp ni a Meta.</span>
-          <span>Hecho en el navegador · Sin servidores · {new Date().getFullYear()}</span>
+          <span>{t.footer.disclaimer}</span>
+          <span>{t.footer.madeIn(new Date().getFullYear())}</span>
         </div>
         <div
           className="font-display pointer-events-none mt-6 -mb-[0.13em] text-center leading-[0.8] font-extrabold tracking-[-0.06em] text-paper select-none"

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { subtitleFor, useChatFeed, type FeedMessage } from './chatFeed'
-import { GROUP_NAME, ME, MEMBERS } from './chatScript'
+import { useLang, useT } from '../i18n'
+import { landingText } from '../i18n/landing'
+import { GROUP_NAMES, ME, MEMBERS } from './chatScript'
 import { Sticker } from './Sticker'
 import { STICKERS } from './stickers'
 
@@ -8,7 +10,9 @@ type Message = FeedMessage
 
 /** DOM version of the group chat (used by the flat phone fallback). */
 export function ChatDemo() {
-  const { messages, typing } = useChatFeed()
+  const { lang } = useLang()
+  const t = useT(landingText).chat
+  const { messages, typing } = useChatFeed(lang)
   const scroller = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -16,7 +20,7 @@ export function ChatDemo() {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
   }, [messages])
 
-  const subtitle = subtitleFor(typing)
+  const subtitle = subtitleFor(typing, t)
 
   return (
     <div className="flex h-full flex-col bg-[#0b141a] text-[#e9edef]">
@@ -29,7 +33,7 @@ export function ChatDemo() {
           🔥
         </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-[15px] font-semibold">{GROUP_NAME}</div>
+          <div className="truncate text-[15px] font-semibold">{GROUP_NAMES[lang]}</div>
           <div className={`truncate text-[12px] ${typing ? 'text-[#06cf9c]' : 'text-[#8696a0]'}`}>{subtitle}</div>
         </div>
         <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0 text-[#e9edef]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -47,7 +51,7 @@ export function ChatDemo() {
       {/* messages */}
       <div ref={scroller} className="chat-wallpaper relative flex-1 overflow-hidden px-2 pb-2">
         <div className="flex min-h-full flex-col justify-end gap-[3px] pt-3">
-          <div className="mx-auto mb-2 rounded-lg bg-[#182229] px-3 py-1 text-[11px] text-[#8696a0] shadow">Hoy</div>
+          <div className="mx-auto mb-2 rounded-lg bg-[#182229] px-3 py-1 text-[11px] text-[#8696a0] shadow">{t.today}</div>
           {messages.map((m, i) => {
             const prev = messages[i - 1]
             const firstOfRun = !prev || prev.line.from !== m.line.from
@@ -62,7 +66,7 @@ export function ChatDemo() {
           <path d="M12 5v14M5 12h14" strokeLinecap="round" />
         </svg>
         <div className="flex h-9 flex-1 items-center rounded-full bg-[#2a3942] px-3 text-[14px] text-[#8696a0]">
-          <span className="flex-1">Mensaje</span>
+          <span className="flex-1">{t.message}</span>
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <circle cx="12" cy="12" r="9" />
             <path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" strokeLinecap="round" />
@@ -85,8 +89,9 @@ export function ChatDemo() {
 }
 
 function Ticks() {
+  const t = useT(landingText).chat
   return (
-    <svg viewBox="0 0 18 11" className="inline h-[11px] w-[16px] text-[#53bdeb]" fill="none" stroke="currentColor" strokeWidth="1.6" aria-label="Leído">
+    <svg viewBox="0 0 18 11" className="inline h-[11px] w-[16px] text-[#53bdeb]" fill="none" stroke="currentColor" strokeWidth="1.6" aria-label={t.read}>
       <path d="m1 6 3 3 6-7M7 8l1 1 6-7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )

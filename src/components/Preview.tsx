@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '../i18n'
+import { editorText } from '../i18n/editor'
 import { audioOffsetFor, stickerDuration, type Project } from '../state/project'
 
 const SIZE = 220
@@ -12,6 +14,7 @@ export function Preview({ project }: { project: Project }) {
   latest.current = project
   const [playing, setPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
+  const t = useT(editorText).preview
 
   const isImage = src.kind === 'image'
   const hasReplacement = project.audioMode === 'replace' && !!project.audio
@@ -151,14 +154,14 @@ export function Preview({ project }: { project: Project }) {
 
   return (
     <div className="card">
-      <h2 className="mb-3 font-semibold">Vista previa</h2>
+      <h2 className="mb-3 font-semibold">{t.title}</h2>
       <div className="flex justify-center rounded-xl bg-[#e9e3d8] p-5 dark:bg-[#1b2a26]">
         <button
           type="button"
           onClick={() => setPlaying((x) => !x)}
           className="group relative overflow-hidden rounded-lg"
           style={{ width: SIZE, height: SIZE, backgroundColor: project.fit === 'pad' ? project.padColor : 'transparent' }}
-          aria-label={playing ? 'Pausar vista previa' : 'Reproducir vista previa'}
+          aria-label={playing ? t.pause : t.play}
         >
           {isImage ? (
             <img src={src.url} alt="" style={mediaStyle} draggable={false} />

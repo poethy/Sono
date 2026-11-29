@@ -2,6 +2,9 @@ import type { AudioClip, Source } from '../state/project'
 
 export const MAX_INPUT_BYTES = 200 * 1024 * 1024
 
+/** Error message thrown when a file can't be loaded at all; the UI translates it. */
+export const READ_FAILED = 'read-failed'
+
 function once<T extends Event>(el: EventTarget, ok: string, fail = 'error'): Promise<T> {
   return new Promise((resolve, reject) => {
     const onOk = (e: Event) => {
@@ -10,7 +13,7 @@ function once<T extends Event>(el: EventTarget, ok: string, fail = 'error'): Pro
     }
     const onFail = () => {
       cleanup()
-      reject(new Error('No se pudo leer el archivo'))
+      reject(new Error(READ_FAILED))
     }
     const cleanup = () => {
       el.removeEventListener(ok, onOk)
@@ -20,6 +23,9 @@ function once<T extends Event>(el: EventTarget, ok: string, fail = 'error'): Pro
     el.addEventListener(fail, onFail)
   })
 }
+
+/** Error message thrown when the browser can't decode a video; the UI translates it. */
+export const UNSUPPORTED_VIDEO = 'unsupported-video'
 
 export async function loadSource(file: File): Promise<Source> {
   const url = URL.createObjectURL(file)
@@ -35,7 +41,7 @@ export async function loadSource(file: File): Promise<Source> {
     video.muted = true
     video.src = url
     await once(video, 'loadedmetadata')
-    if (!video.videoWidth) throw new Error('Tu navegador no puede mostrar este video. Prueba con MP4 (H.264).')
+    if (!video.videoWidth) throw new Error(UNSUPPORTED_VIDEO)
     return {
       kind: 'video',
       file,

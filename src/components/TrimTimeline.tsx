@@ -1,4 +1,6 @@
 import { useEffect, useState, type Dispatch } from 'react'
+import { useT } from '../i18n'
+import { editorText } from '../i18n/editor'
 import { MAX_SECONDS, MIN_SECONDS } from '../lib/ffmpegArgs'
 import { videoThumbnails } from '../lib/media'
 import type { Action, Project } from '../state/project'
@@ -13,6 +15,7 @@ interface Props {
 export function TrimTimeline({ project, dispatch }: Props) {
   const src = project.source!
   const [thumbs, setThumbs] = useState<string[]>([])
+  const text = useT(editorText).trim
 
   useEffect(() => {
     let alive = true
@@ -29,9 +32,9 @@ export function TrimTimeline({ project, dispatch }: Props) {
 
   return (
     <div className="card">
-      <h2 className="mb-3 font-semibold">Fragmento</h2>
+      <h2 className="mb-3 font-semibold">{text.title}</h2>
       <RangeSlider
-        label="Arrastra los bordes o la selección"
+        label={text.label}
         total={src.duration}
         start={project.trimStart}
         end={project.trimEnd}
@@ -42,7 +45,7 @@ export function TrimTimeline({ project, dispatch }: Props) {
       />
       {tooLong && (
         <p className="mt-2 text-xs text-stone-500">
-          WhatsApp solo conserva unos {MAX_SECONDS} segundos de sonido en un sticker, así que la selección tiene ese máximo.
+          {text.tooLong(MAX_SECONDS)}
         </p>
       )}
     </div>

@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { animateSticker } from './stickerMotion'
 import type { DemoSticker } from './stickers'
+import { useT } from '../i18n'
+import { landingText } from '../i18n/landing'
 
 /** A sticker as it appears in the chat: no bubble, just the artwork. */
 export function Sticker({ sticker }: { sticker: DemoSticker | undefined }) {
   const emoji = useRef<HTMLSpanElement>(null)
+  const t = useT(landingText).hero
 
   useEffect(() => {
     if (sticker && !sticker.src && emoji.current) return animateSticker(emoji.current, sticker.animation)
@@ -38,7 +41,7 @@ export function Sticker({ sticker }: { sticker: DemoSticker | undefined }) {
         // Solid background on purpose: backdrop-filter would create its own GPU layer.
         <span className="absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/55">
           {/* muted speaker: the landing never plays sound */}
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-white" fill="currentColor" aria-label="Sticker con sonido">
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-white" fill="currentColor" aria-label={t.soundSticker}>
             <path d="M4 9v6h4l5 4V5L8 9H4z" />
             <path d="m16.5 9.5 5 5m0-5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>

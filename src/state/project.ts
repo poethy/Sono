@@ -126,11 +126,14 @@ export function audioOffsetFor(p: Project): number {
   return Math.max(0, Math.min(p.audioOffset, p.audio.duration - stickerDuration(p)))
 }
 
-/** Why the project cannot be exported yet, or null if it can. */
-export function exportBlocker(p: Project): string | null {
-  if (!p.source) return 'Sube un video o una imagen.'
-  if (p.audioMode === 'replace' && !p.audio) return 'Sube o graba un audio.'
+export type ExportBlocker = 'noSource' | 'noAudio' | 'tooShort'
+
+/** Why the project cannot be exported yet (a key the UI translates), or null if it can. */
+export function exportBlocker(p: Project): ExportBlocker | null {
+  if (!p.source) return 'noSource'
+  if (p.audioMode === 'replace' && !p.audio) return 'noAudio'
   if (p.source.kind === 'image' && p.audioMode !== 'replace') return null
-  if (stickerDuration(p) < 0.3 && p.source.kind === 'video') return 'La selección es demasiado corta.'
+  if (stickerDuration(p) < 0.3 && p.source.kind === 'video') return 'tooShort'
   return null
 }
+

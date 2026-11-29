@@ -6,10 +6,12 @@ import { ExportPanel } from './components/ExportPanel'
 import { Preview } from './components/Preview'
 import { TrimTimeline } from './components/TrimTimeline'
 import { Uploader } from './components/Uploader'
+import { useT } from './i18n'
+import { editorText } from './i18n/editor'
 import { AUTHOR_NAME, AUTHOR_URL, REPO_URL } from './lib/credits'
 import { probeHasAudio } from './lib/exporters'
 import { loadFFmpeg } from './lib/ffmpeg'
-import { loadSource } from './lib/media'
+import { READ_FAILED, UNSUPPORTED_VIDEO, loadSource } from './lib/media'
 import { exportBlocker, initialProject, reducer } from './state/project'
 
 type Step = 'upload' | 'edit' | 'export'
@@ -21,6 +23,7 @@ export default function App({ onHome }: { onHome: () => void }) {
   const [engine, setEngine] = useState<Engine>('loading')
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
+  const t = useT(editorText).app
 
   useEffect(() => {
     loadFFmpeg()
@@ -44,7 +47,7 @@ export default function App({ onHome }: { onHome: () => void }) {
           .catch(() => dispatch({ type: 'sourceAudioProbed', hasAudio: true }))
       }
     } catch (e) {
-      setUploadError(e instanceof Error ? e.message : 'No se pudo abrir el archivo.')
+      setUploadError(e instanceof Error ? (e.message === UNSUPPORTED_VIDEO ? t.unsupportedVideo : e.message === READ_FAILED ? t.openFailed : e.message) : t.openFailed)
     } finally {
       setReading(false)
     }
@@ -84,14 +87,14 @@ export default function App({ onHome }: { onHome: () => void }) {
               {/* On phones the action bar sticks to the bottom so "Crear sticker" is always in reach. */}
               <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-stone-50/90 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-lg lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none dark:border-stone-800 dark:bg-stone-950/90 lg:dark:bg-transparent">
                 <button className="btn-primary w-full py-3.5 text-base" disabled={!!blocker || engine === 'error'} onClick={() => setStep('export')}>
-                  Crear sticker
+                  {t.create}
                 </button>
-                {blocker && <p className="mt-2 text-center text-xs text-stone-500">{blocker}</p>}
+                {blocker && <p className="mt-2 text-center text-xs text-stone-500">{t.blockers[blocker]}</p>}
                 {engine === 'error' && (
-                  <p className="mt-2 text-center text-xs text-red-600">No se pudo cargar el motor de video. Recarga la página.</p>
+                  <p className="mt-2 text-center text-xs text-red-600">{t.engineFailed}</p>
                 )}
                 <button className="mt-2 w-full text-center text-sm text-stone-500 hover:underline lg:mt-3" onClick={restart}>
-                  Usar otro archivo
+                  {t.otherFile}
                 </button>
               </div>
             </div>
@@ -104,15 +107,15 @@ export default function App({ onHome }: { onHome: () => void }) {
       </main>
 
       <footer className="mx-auto max-w-6xl px-4 pb-8 text-center text-xs text-stone-400">
-        Sono no está afiliado a WhatsApp ni a Meta. Tus archivos nunca salen de tu dispositivo.
+        {t.footer}
         <br />
-        Hecho por{' '}
+        {t.madeBy}{' '}
         <a href={AUTHOR_URL} target="_blank" rel="noopener" className="font-medium text-stone-600 underline-offset-2 hover:underline dark:text-stone-300">
           {AUTHOR_NAME}
         </a>{' '}
         ·{' '}
         <a href={REPO_URL} target="_blank" rel="noopener" className="font-medium text-stone-600 underline-offset-2 hover:underline dark:text-stone-300">
-          Código abierto en GitHub
+          {t.openSource}
         </a>
       </footer>
     </div>

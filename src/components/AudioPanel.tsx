@@ -3,6 +3,8 @@ import { MAX_SECONDS, MIN_SECONDS, type AudioMode } from '../lib/ffmpegArgs'
 import { audioPeaks, formatSeconds, loadAudioClip } from '../lib/media'
 import { canRecord, startRecording, type RecorderHandle } from '../lib/recorder'
 import { audioOffsetFor, stickerDuration, type Action, type Project } from '../state/project'
+import { useT } from '../i18n'
+import { editorText } from '../i18n/editor'
 import { RangeSlider } from './RangeSlider'
 
 interface Props {
@@ -29,6 +31,7 @@ export function AudioPanel({ project, dispatch }: Props) {
   const [elapsed, setElapsed] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [peaks, setPeaks] = useState<number[]>([])
+  const t = useT(editorText).audio
 
   const audio = project.audio
   useEffect(() => {
@@ -58,7 +61,7 @@ export function AudioPanel({ project, dispatch }: Props) {
       setElapsed(0)
       setRecording(true)
     } catch {
-      setError('No se pudo usar el micrófono. Revisa los permisos del navegador.')
+      setError(t.micError)
     }
   }
 
@@ -68,7 +71,7 @@ export function AudioPanel({ project, dispatch }: Props) {
     recorder.current = null
     setRecording(false)
     const rec = await r.stop()
-    const clip = await loadAudioClip(rec.blob, 'grabacion', rec.duration)
+    const clip = await loadAudioClip(rec.blob, t.recordingName, rec.duration)
     dispatch({ type: 'audio', clip })
   }
 
@@ -83,14 +86,14 @@ export function AudioPanel({ project, dispatch }: Props) {
     try {
       dispatch({ type: 'audio', clip: await loadAudioClip(file, file.name) })
     } catch {
-      setError('No se pudo leer ese audio. Prueba con MP3, M4A, WAV u OGG.')
+      setError(t.readError)
     }
   }
 
   const modes: [AudioMode, string, boolean][] = [
-    ['original', 'Del video', !isImage && src.hasAudio !== false],
-    ['replace', isImage ? 'Agregar audio' : 'Otro audio', true],
-    ['mute', 'Sin sonido', true],
+    ['original', t.fromVideo, !isImage && src.hasAudio !== false],
+    ['replace', isImage ? t.addAudio : t.otherAudio, true],
+    ['mute', t.mute, true],
   ]
   const visibleModes = modes.filter(([m]) => !(isImage && m === 'original'))
   const dur = stickerDuration(project)
@@ -98,7 +101,7 @@ export function AudioPanel({ project, dispatch }: Props) {
 
   return (
     <div className="card">
-      <h2 className="mb-3 font-semibold">Sonido</h2>
+      <h2 className="mb-3 font-semibold">{t.title}</h2>
       <div
         className="grid gap-1 rounded-xl bg-stone-100 p-1 text-sm dark:bg-stone-800"
         style={{ gridTemplateColumns: `repeat(${visibleModes.length}, minmax(0, 1fr))` }}
@@ -119,9 +122,9 @@ export function AudioPanel({ project, dispatch }: Props) {
           </button>
         ))}
       </div>
-      {!isImage && src.hasAudio === null && <p className="mt-2 text-xs text-stone-400">Analizando el audio del video…</p>}
+      {!isImage && src.hasAudio === null && <p className="mt-2 text-xs text-stone-400">{t.analyzing}</p>}
       {!isImage && src.hasAudio === false && (
-        <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">Este video no tiene sonido. Agrégale un audio o una grabación.</p>
+        <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{t.noAudio}</p>
       )}
 
       {project.audioMode === 'replace' && (
@@ -134,20 +137,20 @@ export function AudioPanel({ project, dispatch }: Props) {
                   <circle cx="6" cy="18" r="3" />
                   <circle cx="18" cy="16" r="3" />
                 </svg>
-                Subir audio
+                {t.upload}
               </button>
               <button className="btn-ghost" onClick={start} disabled={!canRecord()}>
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                   <rect x="9" y="2" width="6" height="12" rx="3" />
                   <path d="M5 10a7 7 0 0 0 14 0M12 17v5" />
                 </svg>
-                Grabar
+                {t.record}
               </button>
               <button
                 className="col-span-2 text-center text-xs text-stone-500 underline-offset-2 hover:underline"
                 onClick={() => videoInput.current?.click()}
               >
-                o usa el sonido de otro video
+                {t.fromOtherVideo}
               </button>
             </div>
           )}
@@ -155,10 +158,10 @@ export function AudioPanel({ project, dispatch }: Props) {
             <div className="flex items-center justify-between rounded-xl bg-red-50 p-3 dark:bg-red-950">
               <span className="flex items-center gap-2 text-sm font-medium text-red-700 dark:text-red-300">
                 <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-600" />
-                Grabando {formatSeconds(elapsed)} / {MAX_RECORDING} s
+                {t.recording(formatSeconds(elapsed), MAX_RECORDING)}
               </span>
               <button className="btn bg-red-600 py-1.5 text-white hover:bg-red-700" onClick={stop}>
-                Detener
+                {t.stop}
               </button>
             </div>
           )}
@@ -169,12 +172,12 @@ export function AudioPanel({ project, dispatch }: Props) {
                   🎵 {audio.name} · {formatSeconds(audio.duration)}
                 </span>
                 <button className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-500" onClick={() => dispatch({ type: 'audio', clip: null })}>
-                  Cambiar
+                  {t.change}
                 </button>
               </div>
               {isImage ? (
                 <RangeSlider
-                  label="Parte del audio a usar"
+                  label={t.imageRange}
                   total={audio.duration}
                   start={project.trimStart}
                   end={project.trimEnd}
@@ -185,7 +188,7 @@ export function AudioPanel({ project, dispatch }: Props) {
                 />
               ) : audio.duration > dur + 0.05 ? (
                 <RangeSlider
-                  label="Arrastra para elegir la parte del audio"
+                  label={t.videoRange}
                   total={audio.duration}
                   start={audioOffsetFor(project)}
                   end={audioOffsetFor(project) + dur}
@@ -195,7 +198,7 @@ export function AudioPanel({ project, dispatch }: Props) {
                   onChange={(s) => dispatch({ type: 'audioOffset', offset: s })}
                 />
               ) : (
-                <p className="text-xs text-stone-500">El audio dura menos que el fragmento del video; se usará completo.</p>
+                <p className="text-xs text-stone-500">{t.shorter}</p>
               )}
             </>
           )}
@@ -208,7 +211,7 @@ export function AudioPanel({ project, dispatch }: Props) {
 
       <div className={`mt-4 space-y-3 ${hasSound ? '' : 'pointer-events-none opacity-40'}`}>
         <label className="flex items-center gap-3 text-sm">
-          <span className="w-16 text-stone-500">Volumen</span>
+          <span className="w-16 text-stone-500">{t.volume}</span>
           <input
             type="range"
             min={0}
@@ -227,7 +230,7 @@ export function AudioPanel({ project, dispatch }: Props) {
             onChange={(e) => dispatch({ type: 'fadeOut', fadeOut: e.target.checked })}
             className="h-4 w-4 accent-brand-600"
           />
-          Desvanecer el sonido al final
+          {t.fadeOut}
         </label>
       </div>
     </div>

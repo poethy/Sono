@@ -1,4 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react'
+import { useT } from '../i18n'
+import { editorText } from '../i18n/editor'
 import { MAX_INPUT_BYTES, formatBytes } from '../lib/media'
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
 }
 
 export function Uploader({ onFile, error, busy }: Props) {
+  const t = useT(editorText).uploader
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
@@ -15,11 +18,11 @@ export function Uploader({ onFile, error, busy }: Props) {
   const take = (file?: File) => {
     if (!file) return
     if (!file.type.startsWith('video/') && !file.type.startsWith('image/')) {
-      setLocalError('Ese archivo no es un video ni una imagen.')
+      setLocalError(t.notMedia)
       return
     }
     if (file.size > MAX_INPUT_BYTES) {
-      setLocalError(`El archivo pesa ${formatBytes(file.size)}. El máximo es ${formatBytes(MAX_INPUT_BYTES)}.`)
+      setLocalError(t.tooBig(formatBytes(file.size), formatBytes(MAX_INPUT_BYTES)))
       return
     }
     setLocalError(null)
@@ -37,10 +40,9 @@ export function Uploader({ onFile, error, busy }: Props) {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-6 text-center sm:mb-8">
-        <h1 className="font-display text-[34px] leading-[0.95] font-extrabold tracking-[-0.04em] sm:text-[56px]">Stickers con sonido, en segundos</h1>
+        <h1 className="font-display text-[34px] leading-[0.95] font-extrabold tracking-[-0.04em] sm:text-[56px]">{t.title}</h1>
         <p className="mt-3 text-[15px] text-stone-600 sm:text-base dark:text-stone-400">
-          Sube un video, o una imagen con un audio. Recórtalo, elige el fragmento y llévalo a WhatsApp.
-          Todo se procesa en tu dispositivo: nada se sube a ningún servidor.
+          {t.intro}
         </p>
       </div>
 
@@ -69,16 +71,16 @@ export function Uploader({ onFile, error, busy }: Props) {
         {/* Phones can't drag files in, so touch screens get "tap to choose" wording. */}
         <span className="text-lg font-semibold">
           {busy ? (
-            'Leyendo archivo…'
+            t.reading
           ) : (
             <>
-              <span className="pointer-coarse:hidden">Arrastra aquí tu video o imagen</span>
-              <span className="hidden pointer-coarse:inline">Elige un video o una imagen</span>
+              <span className="pointer-coarse:hidden">{t.dropHere}</span>
+              <span className="hidden pointer-coarse:inline">{t.choose}</span>
             </>
           )}
         </span>
         <span className="text-sm text-stone-500">
-          <span className="pointer-coarse:hidden">o toca para elegir · </span>MP4, MOV, WebM, PNG, JPG, GIF
+          <span className="pointer-coarse:hidden">{t.orTap}</span>MP4, MOV, WebM, PNG, JPG, GIF
         </span>
       </button>
       <input
@@ -94,15 +96,11 @@ export function Uploader({ onFile, error, busy }: Props) {
       {shown && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{shown}</p>}
 
       <ol className="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4">
-        {[
-          ['1', 'Sube', 'Un video con audio, o una imagen a la que luego le pones sonido.'],
-          ['2', 'Edita', 'Recorta el cuadro, elige hasta 5 segundos y el audio que quieras.'],
-          ['3', 'Envía', 'Descarga el video y conviértelo en sticker desde WhatsApp.'],
-        ].map(([n, title, text]) => (
+        {t.steps.map(([title, text], i) => (
           // Compact rows on phones (number beside the text), cards from sm up.
-          <li key={n} className="card flex items-start gap-4 p-4 sm:block sm:p-5">
+          <li key={title} className="card flex items-start gap-4 p-4 sm:block sm:p-5">
             <div className="shrink-0 pt-1.5 font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase sm:mb-3 sm:pt-0">
-              0{n}<span className="hidden sm:inline"> / 03</span>
+              0{i + 1}<span className="hidden sm:inline"> / 03</span>
             </div>
             <div>
               <div className="font-display text-[20px] font-bold tracking-[-0.02em] sm:text-[22px]">{title}</div>

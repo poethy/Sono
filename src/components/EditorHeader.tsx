@@ -1,8 +1,8 @@
+import { LangToggle, useT } from '../i18n'
+import { editorText } from '../i18n/editor'
 import { useTheme } from '../lib/theme'
 
 export type Engine = 'loading' | 'ready' | 'error'
-
-export const STEP_LABELS = ['Subir', 'Editar', 'Descargar']
 
 interface Props {
   stepIndex: number
@@ -12,6 +12,7 @@ interface Props {
 
 /** Top bar of the editor (/crear). Also drawn inside the landing's window during the intro animation. */
 export function EditorHeader({ stepIndex, engine, onHome }: Props) {
+  const t = useT(editorText).header
   return (
     <header className="px-3 pt-3 md:pt-4">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/70 py-2 pr-2 pl-4 ring-1 ring-stone-900/10 backdrop-blur dark:bg-stone-900/80 dark:ring-white/10">
@@ -20,7 +21,7 @@ export function EditorHeader({ stepIndex, engine, onHome }: Props) {
           sono
         </button>
         <ol className="hidden items-center gap-2 text-sm sm:flex">
-          {STEP_LABELS.map((label, i) => (
+          {t.steps.map((label, i) => (
             <li key={label} className="flex items-center gap-2">
               <span
                 className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
@@ -30,17 +31,19 @@ export function EditorHeader({ stepIndex, engine, onHome }: Props) {
                 {i + 1}
               </span>
               <span className={i === stepIndex ? 'font-semibold' : 'text-stone-500'}>{label}</span>
-              {i < STEP_LABELS.length - 1 && <span className="mx-1 h-px w-6 bg-stone-300 dark:bg-stone-700" />}
+              {i < t.steps.length - 1 && <span className="mx-1 h-px w-6 bg-stone-300 dark:bg-stone-700" />}
             </li>
           ))}
         </ol>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* The engine status gives way to the switches on the narrowest phones; errors always show. */}
           <span
-            className={`text-xs ${engine === 'error' ? 'text-red-600' : 'text-stone-400'}`}
-            title="El motor de video (ffmpeg) se descarga una vez y queda en caché"
+            className={`text-xs ${engine === 'error' ? 'text-red-600' : 'hidden text-stone-400 min-[360px]:inline'}`}
+            title={t.engineTitle}
           >
-            {engine === 'loading' ? 'Cargando motor…' : engine === 'ready' ? '● Motor listo' : 'Error al cargar el motor'}
+            {engine === 'loading' ? t.engineLoading : engine === 'ready' ? t.engineReady : t.engineError}
           </span>
+          <LangToggle />
           <ThemeToggle />
         </div>
       </div>
@@ -49,9 +52,10 @@ export function EditorHeader({ stepIndex, engine, onHome }: Props) {
 }
 
 function ThemeToggle() {
+  const t = useT(editorText).header
   const { theme, toggle } = useTheme()
   const dark = theme === 'dark'
-  const label = dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+  const label = dark ? t.toLight : t.toDark
   return (
     <button
       type="button"
