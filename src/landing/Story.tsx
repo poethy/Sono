@@ -14,6 +14,10 @@ import { STICKERS } from './stickers'
 /** Share of the scroll used by the intro (hero → phone centred). */
 const INTRO_END = 0.14
 const STEP_LEN = (1 - INTRO_END) / 4
+/** Top of the phone on phones and tablets, just under the step title (px). */
+const MOBILE_PHONE_TOP = 140
+/** Blur filters are costly to repaint on phones, so they're only used with a mouse. */
+const fancy = () => window.matchMedia('(pointer: fine)').matches
 
 const STEPS = [
   { tab: 'Sube', left: 'Sube', right: ['tu', 'video'], text: 'Un video con audio, o una imagen a la que luego le pones sonido.' },
@@ -90,6 +94,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
 
   useScrollProgress(section, (p) => {
     const vh = window.innerHeight
+    const desktop = window.innerWidth >= 1024
     const t = range(p, 0, INTRO_END)
     const e = 1 - (1 - t) ** 3
 
@@ -97,7 +102,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
     if (hero.current) {
       hero.current.style.transform = `translate3d(0, ${-e * vh * 0.18}px, 0) scale(${lerp(1, 0.94, e)})`
       hero.current.style.opacity = String(1 - range(t, 0.15, 0.7))
-      hero.current.style.filter = `blur(${range(t, 0.15, 0.7) * 10}px)`
+      if (fancy()) hero.current.style.filter = `blur(${range(t, 0.15, 0.7) * 10}px)`
       hero.current.style.visibility = t >= 0.99 ? 'hidden' : 'visible'
       // Once it starts fading, let clicks through to the step tabs underneath.
       hero.current.style.pointerEvents = t > 0.3 ? 'none' : ''
@@ -105,7 +110,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
     const ph = phone.current
     if (ph) {
       const r = ph.offsetHeight
-      const centredTop = window.matchMedia('(min-width: 1024px)').matches ? (vh - r) / 2 : vh * 0.27
+      const centredTop = desktop ? (vh - r) / 2 : MOBILE_PHONE_TOP
       const start = vh * 0.84 - centredTop
       ph.style.transform = `translate3d(0, ${lerp(start, 0, e)}px, 0) scale(${lerp(0.92, 1, e)})`
     }
@@ -261,13 +266,13 @@ export function Story({ onCreate }: { onCreate: () => void }) {
                 </div>
               </div>
               {/* mobile: above the phone, text below */}
-              <div className="step-word absolute inset-x-0 top-[10svh] px-4 text-center lg:hidden" data-state={state}>
+              <div className="step-word absolute inset-x-0 top-[74px] px-4 text-center lg:hidden" data-state={state}>
                 <div className="mb-2 font-mono text-[11px] tracking-[0.2em] uppercase opacity-60">0{i + 1} / 04</div>
-                <div className="font-display leading-[0.85] font-extrabold tracking-[-0.03em] whitespace-nowrap uppercase" style={{ fontStretch: '78%', fontSize: 'min(9.6vw, 6svh)' }}>
+                <div className="font-display leading-[0.85] font-extrabold tracking-[-0.03em] whitespace-nowrap uppercase" style={{ fontStretch: '78%', fontSize: 'min(9.6vw, 6svh, 46px)' }}>
                   {s.left} {s.right.join(' ')}
                 </div>
               </div>
-              <p className="step-word absolute inset-x-0 bottom-[3svh] mx-auto max-w-[22rem] px-6 text-center text-[13px] leading-snug opacity-75 lg:hidden" data-state={state}>
+              <p className="step-word absolute inset-x-0 bottom-[max(12px,2svh)] mx-auto max-w-[22rem] px-6 text-center text-[13px] leading-snug opacity-75 lg:hidden" data-state={state}>
                 {s.text}
               </p>
             </div>
@@ -276,9 +281,10 @@ export function Story({ onCreate }: { onCreate: () => void }) {
 
         {/* the phone */}
         {/* decorative: its untransformed box would otherwise sit over the hero buttons and eat their clicks */}
-        <div className="pointer-events-none absolute top-[27svh] left-1/2 -translate-x-1/2 lg:top-1/2 lg:-translate-y-1/2">
+        <div className="pointer-events-none absolute top-[140px] left-1/2 -translate-x-1/2 lg:top-1/2 lg:-translate-y-1/2">
           <div ref={phone} className="will-change-transform">
-            <Phone className="h-[58svh] lg:h-[min(76svh,800px)]">
+            {/* phones: fill the space between the title (140px) and the caption (~60px), capped by the width */}
+            <Phone className="h-[min(calc(100svh_-_205px),calc((100vw_-_40px)_*_2.14))] lg:h-[min(76svh,800px)]">
               <div className="relative h-full">
                 {(['chat', 0, 1, 2] as const).map((k) => (
                   <div key={k} className="phone-screen absolute inset-0" data-on={screen === k} aria-hidden={screen !== k}>

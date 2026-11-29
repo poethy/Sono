@@ -99,7 +99,7 @@ function Nav({ onCreate, navRef }: { onCreate: () => void; navRef: (el: HTMLElem
   }
   return (
     <header ref={navRef} className="fixed inset-x-0 top-3 z-50 px-3 md:top-4">
-      <div className="mx-auto flex max-w-[1100px] items-center justify-between rounded-full bg-paper/80 py-1.5 pr-1.5 pl-4 text-ink shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] ring-1 ring-ink/10 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-[1100px] items-center justify-between rounded-full bg-paper/95 py-1.5 pr-1.5 pl-4 lg:bg-paper/80 text-ink shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] ring-1 ring-ink/10 lg:backdrop-blur-xl">
         <button onClick={() => scrollToY(0)} className="font-display flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em]">
           <img src="/favicon.svg" alt="" className="h-7 w-7" />
           sono

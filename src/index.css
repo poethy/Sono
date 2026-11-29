@@ -284,6 +284,19 @@ html.lenis body {
   70%, 100% { width: 100%; }
 }
 
+/* Phones and tablets: skip the effects that are expensive to repaint while scrolling
+   (full-screen blend layer, blur filters). Motion stays, it's just cheaper. */
+@media (pointer: coarse) {
+  .grain::after {
+    display: none;
+  }
+  .reveal,
+  .step-word[data-state],
+  .phone-screen[data-on="false"] {
+    filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eq-bar,
   .marquee-track,

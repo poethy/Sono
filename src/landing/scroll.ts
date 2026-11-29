@@ -7,7 +7,8 @@ let lenis: Lenis | null = null
 
 export function useSmoothScroll() {
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    // Touch screens already scroll smoothly; Lenis there only adds work on every frame.
+    if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) return
     lenis = new Lenis({ autoRaf: true, lerp: 0.09 })
     return () => {
       lenis?.destroy()
