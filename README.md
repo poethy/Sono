@@ -58,4 +58,8 @@ The landing (`/`) is one long scroll page with smooth scrolling ([Lenis](https:/
 
 `dist/` is a plain static site and needs no special headers. Note that `ffmpeg-core.wasm` is about 32 MB: it works on Vercel, Netlify and GitHub Pages, but **Cloudflare Pages rejects files over 25 MB**. If you deploy there, load the core from a CDN instead (change `coreURL`/`wasmURL` in `src/lib/ffmpeg.ts`).
 
+## License
+
+[MIT](LICENSE) © Juan José Ospina Orozco. The demo stickers in `public/stickers/` are meme images and are not covered by this license.
+
 Sono is not affiliated with WhatsApp or Meta.
