@@ -198,6 +198,17 @@ html.lenis body {
 .marquee-track {
   animation: marquee 28s linear infinite;
 }
+/* Community strip: two rows of stickers drifting in opposite directions; hover pauses them. */
+.marquee-slow {
+  animation: marquee 60s linear infinite;
+}
+.marquee-slow.reverse {
+  animation-direction: reverse;
+}
+.marquee-pause:hover .marquee-slow {
+  animation-play-state: paused;
+}
+
 @keyframes marquee {
   to { transform: translateX(-50%); }
 }
@@ -300,6 +311,7 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .eq-bar,
   .marquee-track,
+  .marquee-slow,
   .float-sticker,
   .sound-ring,
   .upload-bar,

@@ -121,8 +121,12 @@ const es = {
   },
   teaser: {
     kicker: 'Comunidad',
-    title: 'Lo más gustado',
-    cta: 'Ver todos los stickers',
+    title: ['Hecho por', 'la comunidad.'],
+    sub: 'Stickers con sonido que la gente ya creó y compartió. Escúchalos, dales me gusta y descárgalos para tu grupo.',
+    cta: 'Explorar stickers',
+    publish: 'Publicar el mío',
+    example: 'Algunos son ejemplos mientras la comunidad publica sus primeros stickers.',
+    demoTitles: ['¡Hola!', 'Qué felicidad', 'Cansao', 'Todo bien', '¿Qué?'],
   },
 }
 
@@ -247,8 +251,12 @@ const en: typeof es = {
   },
   teaser: {
     kicker: 'Community',
-    title: 'Most liked',
-    cta: 'See all stickers',
+    title: ['Made by', 'the community.'],
+    sub: 'Stickers with sound people have already made and shared. Play them, like them and download them for your group chat.',
+    cta: 'Explore stickers',
+    publish: 'Publish mine',
+    example: 'Some are examples while the community publishes its first stickers.',
+    demoTitles: ['Hello!', 'So happy', 'Exhausted', 'All good', 'What?'],
   },
 }
 
