@@ -20,11 +20,11 @@ export function Sticker({ sticker }: { sticker: DemoSticker | undefined }) {
     sticker.src.endsWith('.mp4') ? (
       <video src={sticker.src} className="h-full w-full object-contain" autoPlay muted loop playsInline />
     ) : (
-      // Photo memes: a rounded square with a white border, like meme stickers in WhatsApp.
+      // Photo memes: a rounded square, like meme stickers in WhatsApp.
       <img
         src={sticker.src}
         alt=""
-        className="h-[112px] w-[112px] rounded-2xl object-cover shadow-[0_4px_10px_rgba(0,0,0,0.45)] ring-[3px] ring-white"
+        className="h-[112px] w-[112px] rounded-2xl object-cover shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
         draggable={false}
       />
     )

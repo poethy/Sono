@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { LangToggle, useT } from '../i18n'
 import { communityText } from '../i18n/community'
-import { Link } from '../lib/router'
+import { Link, navigate } from '../lib/router'
 import { detectPlatform, downloadBlob, shareFile } from '../lib/share'
 import { ThemeToggle } from '../components/EditorHeader'
 import { countDownload, setLike } from './api'
@@ -34,9 +34,7 @@ export function CommunityHeader() {
           </span>
           <ThemeToggle />
           {session ? (
-            <Link to="/perfil" aria-label={t.myProfile} title={t.myProfile} className="rounded-full ring-2 ring-transparent transition hover:ring-volt">
-              <Avatar author={profile} size={36} />
-            </Link>
+            <UserMenu />
           ) : (
             <button onClick={openSignIn} className="btn-primary px-4 py-2">
               {t.signIn}
@@ -59,6 +57,98 @@ export function Page({ children }: { children: ReactNode }) {
 
 export function Notice({ children }: { children: ReactNode }) {
   return <div className="card py-12 text-center text-stone-500">{children}</div>
+}
+
+/** Avatar button with a dropdown: view my profile, profile settings, moderation (admins), sign out. */
+function UserMenu() {
+  const t = useT(communityText).nav
+  const { profile, signOut } = useAuth()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const item = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-stone-100 dark:hover:bg-stone-800'
+  const close = () => setOpen(false)
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t.myProfile}
+        title={t.myProfile}
+        className={`block rounded-full ring-2 transition ${open ? 'ring-volt' : 'ring-transparent hover:ring-volt'}`}
+      >
+        <Avatar author={profile} size={36} />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute top-[calc(100%+10px)] right-0 z-50 w-60 rounded-2xl border border-stone-200 bg-white p-1.5 text-stone-900 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.35)] dark:border-white/10 dark:bg-stone-900 dark:text-stone-100"
+        >
+          {profile && (
+            <div className="mb-1 border-b border-stone-200 px-3 pt-2 pb-3 dark:border-white/10">
+              <div className="truncate text-sm font-semibold">{profile.display_name || profile.username}</div>
+              <div className="truncate text-xs text-stone-500">@{profile.username}</div>
+            </div>
+          )}
+          {profile && (
+            <Link role="menuitem" to={`/u/${profile.username}`} onClick={close} className={item}>
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-stone-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+              </svg>
+              {t.viewProfile}
+            </Link>
+          )}
+          <Link role="menuitem" to="/perfil" onClick={close} className={item}>
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-stone-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg>
+            {t.settings}
+          </Link>
+          {profile?.is_admin && (
+            <Link role="menuitem" to="/admin" onClick={close} className={item}>
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-stone-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" />
+              </svg>
+              {t.admin}
+            </Link>
+          )}
+          <div className="my-1 border-t border-stone-200 dark:border-white/10" />
+          <button
+            role="menuitem"
+            type="button"
+            onClick={() => {
+              close()
+              void signOut()
+              navigate('/explorar')
+            }}
+            className={`${item} text-red-600`}
+          >
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
+            </svg>
+            {t.signOut}
+          </button>
+        </div>
+      )}
+    </div>
+  )
 }
 
 /* ---------------------------------------------------------------- avatar */
