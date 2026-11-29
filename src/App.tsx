@@ -6,6 +6,7 @@ import { ExportPanel } from './components/ExportPanel'
 import { Preview } from './components/Preview'
 import { TrimTimeline } from './components/TrimTimeline'
 import { Uploader } from './components/Uploader'
+import { AUTHOR_NAME, AUTHOR_URL, REPO_URL } from './lib/credits'
 import { probeHasAudio } from './lib/exporters'
 import { loadFFmpeg } from './lib/ffmpeg'
 import { loadSource } from './lib/media'
@@ -104,6 +105,15 @@ export default function App({ onHome }: { onHome: () => void }) {
 
       <footer className="mx-auto max-w-6xl px-4 pb-8 text-center text-xs text-stone-400">
         Sono no está afiliado a WhatsApp ni a Meta. Tus archivos nunca salen de tu dispositivo.
+        <br />
+        Hecho por{' '}
+        <a href={AUTHOR_URL} target="_blank" rel="noopener" className="font-medium text-stone-600 underline-offset-2 hover:underline dark:text-stone-300">
+          {AUTHOR_NAME}
+        </a>{' '}
+        ·{' '}
+        <a href={REPO_URL} target="_blank" rel="noopener" className="font-medium text-stone-600 underline-offset-2 hover:underline dark:text-stone-300">
+          Código abierto en GitHub
+        </a>
       </footer>
     </div>
   )

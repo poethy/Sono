@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { AUTHOR_NAME, AUTHOR_URL, GITHUB_HANDLE, GITHUB_ICON_PATH, GITHUB_PROFILE_URL, REPO_URL } from '../lib/credits'
 import { EditorMock } from './EditorMock'
 import {
   CROSSFADE_MS,
@@ -84,6 +85,14 @@ function Arrow({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
       <path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function GitHubIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
+      <path d={GITHUB_ICON_PATH} />
     </svg>
   )
 }
@@ -243,6 +252,40 @@ export function Landing({ onCreate }: { onCreate: () => void }) {
       </main>
 
       <footer ref={(el) => void (fading.current[4] = el)} className="relative overflow-hidden bg-ink px-4 pt-6 text-paper md:px-8">
+        {/* credits */}
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-6 border-t border-white/10 py-10 md:flex-row md:items-end md:justify-between">
+          <div>
+            <div className="mb-3 font-mono text-[12px] tracking-[0.2em] text-paper/45 uppercase">Diseño y desarrollo</div>
+            <a
+              href={AUTHOR_URL}
+              target="_blank"
+              rel="noopener"
+              className="group font-display inline-flex items-center gap-3 text-[clamp(28px,4vw,48px)] leading-[0.95] font-bold tracking-[-0.03em] transition hover:text-volt"
+            >
+              {AUTHOR_NAME}
+              <Arrow className="h-[0.6em] w-[0.6em] -rotate-45 transition group-hover:rotate-0" />
+            </a>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex items-center gap-2.5 rounded-full bg-volt py-2.5 pr-5 pl-4 text-[14px] font-semibold text-ink transition hover:brightness-95"
+            >
+              <GitHubIcon />
+              Código abierto · Ver en GitHub
+            </a>
+            <a
+              href={GITHUB_PROFILE_URL}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex items-center gap-2.5 rounded-full py-2.5 pr-5 pl-4 text-[14px] font-medium text-paper ring-1 ring-white/20 transition hover:bg-white/10"
+            >
+              <GitHubIcon />@{GITHUB_HANDLE}
+            </a>
+          </div>
+        </div>
         <div className="mx-auto flex max-w-[1280px] flex-col gap-3 border-t border-white/10 pt-6 text-[13px] text-paper/45 md:flex-row md:justify-between">
           <span>Sono no está afiliado a WhatsApp ni a Meta.</span>
           <span>Hecho en el navegador · Sin servidores · {new Date().getFullYear()}</span>
