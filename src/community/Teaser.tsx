@@ -1,62 +1,36 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useT } from '../i18n'
 import { communityText } from '../i18n/community'
-import { STICKERS } from '../landing/stickers'
 import { Link } from '../lib/router'
 import { listStickers } from './api'
-import { publicUrl, supabase } from './supabase'
+import { publicUrl, supabase, type Sticker } from './supabase'
 
-/** A tile in the strip: a published sticker, or one of the landing's demo memes while there are few. */
-interface Tile {
-  key: string
-  to: string
-  image: string
-  title: string
-  author?: string
-  likes?: number
-  demo: boolean
-}
-
-/** Below this many published stickers the strip is topped up with demo stickers. */
-const MIN_TILES = 10
+/** How many published stickers the strip shows: the most liked first, newest breaking ties. */
+const LIMIT = 16
+/** With fewer stickers than this they sit still; a drifting loop of three looks repetitive. */
+const MIN_FOR_MARQUEE = 6
+/** From this many on, they're split into two rows drifting in opposite directions. */
+const MIN_FOR_TWO_ROWS = 12
 
 /**
- * "Made by the community" on the landing: two rows of die-cut sticker tiles drifting in opposite
- * directions on volt, with calls to explore and publish. Always shown: until people publish,
- * demo stickers (clearly labelled) keep it from looking empty. Fixed light colours like the rest
- * of the landing.
+ * "Made by the community" on the landing: only stickers people have published, most liked first
+ * (the "popular" order falls back to the newest while nobody has likes). Until there are any, an
+ * empty state invites people to publish the first one. Fixed light colours like the rest of the landing.
  */
 export function CommunityTeaser() {
   const t = useT(communityText).teaser
-  const [real, setReal] = useState<Tile[]>([])
+  const [stickers, setStickers] = useState<Sticker[] | null>(null)
 
   useEffect(() => {
-    if (!supabase) return
+    if (!supabase) return setStickers([])
     listStickers({ sort: 'popular' })
-      .then((rows) =>
-        setReal(
-          rows.slice(0, 16).map((s) => ({
-            key: s.id,
-            to: `/s/${s.id}`,
-            image: publicUrl(s.webp_path),
-            title: s.title,
-            author: s.owner?.username,
-            likes: s.likes_count,
-            demo: false,
-          })),
-        ),
-      )
-      .catch(() => undefined)
+      .then((rows) => setStickers(rows.slice(0, LIMIT)))
+      .catch(() => setStickers([]))
   }, [])
 
-  const demos: Tile[] = Object.values(STICKERS)
-    .filter((s) => s.src)
-    .map((s, i) => ({ key: `demo-${s.id}`, to: '/explorar', image: s.src!, title: t.demoTitles[i] ?? '', demo: true }))
-
-  const tiles = [...real]
-  for (let i = 0; tiles.length < MIN_TILES; i++) tiles.push({ ...demos[i % demos.length], key: `${demos[i % demos.length].key}-${i}` })
-  const half = Math.ceil(tiles.length / 2)
-  const rows = [tiles.slice(0, half), tiles.slice(half)]
+  const empty = stickers !== null && stickers.length === 0
+  const n = stickers?.length ?? 0
+  const rows = !stickers || n < MIN_FOR_MARQUEE ? [] : n < MIN_FOR_TWO_ROWS ? [stickers] : [stickers.slice(0, Math.ceil(n / 2)), stickers.slice(Math.ceil(n / 2))]
 
   return (
     <section className="relative overflow-hidden bg-volt py-20 text-ink md:py-28">
@@ -72,55 +46,67 @@ export function CommunityTeaser() {
             {t.title[1]}
           </h2>
           <div className="md:justify-self-end">
-            <p className="max-w-[26rem] text-[16px] leading-relaxed opacity-75 md:text-[18px]">{t.sub}</p>
+            <p className="max-w-[26rem] text-[16px] leading-relaxed opacity-75 md:text-[18px]">{empty ? t.empty : t.sub}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                to="/explorar"
+                to={empty ? '/crear' : '/explorar'}
                 className="group inline-flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 text-[15px] font-semibold text-paper transition hover:scale-[1.03] active:scale-[0.98]"
               >
-                {t.cta}
+                {empty ? t.publishFirst : t.cta}
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-volt text-ink transition group-hover:rotate-[-45deg]">→</span>
               </Link>
-              <Link
-                to="/crear"
-                className="inline-flex items-center rounded-full px-5 py-2 text-[15px] font-semibold ring-2 ring-ink/80 transition hover:bg-ink hover:text-paper"
-              >
-                {t.publish}
-              </Link>
+              {!empty && (
+                <Link
+                  to="/crear"
+                  className="inline-flex items-center rounded-full px-5 py-2 text-[15px] font-semibold ring-2 ring-ink/80 transition hover:bg-ink hover:text-paper"
+                >
+                  {t.publish}
+                </Link>
+              )}
             </div>
           </div>
         </div>
+
+        {/* a few stickers: a still, centred row */}
+        {stickers && n > 0 && n < MIN_FOR_MARQUEE && (
+          <div className="mt-12 flex flex-wrap justify-center gap-5 py-4 md:mt-16 md:gap-8">
+            {stickers.map((s, i) => (
+              <TileCard key={s.id} sticker={s} tilt={(i % 4) - 1.5} />
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* drifting rows; each row is doubled so the loop is seamless */}
-      {/* overflow-x-clip (not hidden) so tilted tiles, their sound badge, hover zoom and titles aren't cut vertically */}
-      <div className="marquee-pause mt-10 space-y-2 md:mt-16 md:space-y-4">
-        {rows.map((row, r) => (
-          <div key={r} className="overflow-x-clip py-5">
-            <div className={`marquee-slow flex w-max gap-4 md:gap-6 ${r === 1 ? 'reverse' : ''}`}>
-              {[...row, ...row].map((tile, i) => (
-                <TileCard key={`${tile.key}-${i}`} tile={tile} tilt={((i + r) % 4) - 1.5} />
-              ))}
+      {/* many: drifting rows, each doubled so the loop is seamless. overflow-x-clip (not hidden)
+          so tilted tiles, their sound badge, hover zoom and titles aren't cut vertically. */}
+      {rows.length > 0 && (
+        <div className="marquee-pause mt-10 space-y-2 md:mt-16 md:space-y-4">
+          {rows.map((row, r) => (
+            <div key={r} className="overflow-x-clip py-5">
+              <div className={`marquee-slow flex w-max gap-4 md:gap-6 ${r === 1 ? 'reverse' : ''}`}>
+                {[...row, ...row].map((s, i) => (
+                  <TileCard key={`${s.id}-${i}`} sticker={s} tilt={((i + r) % 4) - 1.5} />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-      {real.length < MIN_TILES && <p className="mt-8 px-4 text-center text-[13px] opacity-60">{t.example}</p>}
+          ))}
+        </div>
+      )}
     </section>
   )
 }
 
-function TileCard({ tile, tilt }: { tile: Tile; tilt: number }) {
+function TileCard({ sticker, tilt }: { sticker: Sticker; tilt: number }) {
   return (
     <Link
-      to={tile.to}
+      to={`/s/${sticker.id}`}
       className="group block w-[150px] shrink-0 transition duration-300 hover:z-10 hover:scale-105 md:w-[200px]"
       style={{ rotate: `${tilt * 2}deg` } as CSSProperties}
     >
       <div className="relative">
         <img
-          src={tile.image}
-          alt={tile.title}
+          src={publicUrl(sticker.webp_path)}
+          alt={sticker.title}
           loading="lazy"
           draggable={false}
           className="aspect-square w-full rounded-[26%] bg-paper object-cover shadow-[0_18px_40px_-14px_rgba(13,13,11,0.45)]"
@@ -134,10 +120,10 @@ function TileCard({ tile, tilt }: { tile: Tile; tilt: number }) {
         </span>
       </div>
       <div className="mt-3 flex items-center justify-between gap-2 px-1 text-[13px]">
-        <span className="truncate font-semibold">{tile.title}</span>
-        {!tile.demo && <span className="shrink-0 tabular-nums opacity-70">♥ {tile.likes}</span>}
+        <span className="truncate font-semibold">{sticker.title}</span>
+        <span className="shrink-0 tabular-nums opacity-70">♥ {sticker.likes_count}</span>
       </div>
-      {tile.author && <div className="truncate px-1 text-[12px] opacity-60">@{tile.author}</div>}
+      {sticker.owner && <div className="truncate px-1 text-[12px] opacity-60">@{sticker.owner.username}</div>}
     </Link>
   )
 }

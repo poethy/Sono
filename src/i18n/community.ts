@@ -125,8 +125,8 @@ const es = {
     sub: 'Stickers con sonido que la gente ya creó y compartió. Escúchalos, dales me gusta y descárgalos para tu grupo.',
     cta: 'Explorar stickers',
     publish: 'Publicar el mío',
-    example: 'Algunos son ejemplos mientras la comunidad publica sus primeros stickers.',
-    demoTitles: ['¡Hola!', 'Qué felicidad', 'Cansao', 'Todo bien', '¿Qué?'],
+    empty: 'Todavía no hay stickers publicados. Crea uno, publícalo y será el primero en aparecer aquí.',
+    publishFirst: 'Publicar el primero',
   },
 }
 
@@ -255,8 +255,8 @@ const en: typeof es = {
     sub: 'Stickers with sound people have already made and shared. Play them, like them and download them for your group chat.',
     cta: 'Explore stickers',
     publish: 'Publish mine',
-    example: 'Some are examples while the community publishes its first stickers.',
-    demoTitles: ['Hello!', 'So happy', 'Exhausted', 'All good', 'What?'],
+    empty: 'No stickers published yet. Make one, publish it and it will be the first to show up here.',
+    publishFirst: 'Publish the first one',
   },
 }
 
