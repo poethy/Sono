@@ -18,12 +18,12 @@ function Card({ title, children, className = '' }: { title: string; children: Re
 }
 
 /** Size of the illustrated video frame; the crop is the centred VIDEO_H × VIDEO_H square. */
-const VIDEO_W = 392
-const VIDEO_H = 196
-const CROP_X = (VIDEO_W - VIDEO_H) / 2
+export const VIDEO_W = 392
+export const VIDEO_H = 196
+export const CROP_X = (VIDEO_W - VIDEO_H) / 2
 
 /** A sunny "video frame" with the goat that becomes the sticker. Always drawn at VIDEO_W × VIDEO_H. */
-function Frame({ className = '', style }: { className?: string; style?: React.CSSProperties }) {
+export function Frame({ className = '', style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <div
       className={`overflow-hidden bg-[linear-gradient(180deg,#7dd3fc_0%,#bae6fd_55%,#86efac_55%,#4ade80_100%)] ${className}`}
@@ -48,7 +48,21 @@ function Cropped({ size }: { size: number }) {
   )
 }
 
-export function EditorMock() {
+interface EditorMockProps {
+  /** The window's screen; the landing zooms into it. */
+  screenRef?: React.Ref<HTMLDivElement>
+  /** The editor illustration layer, so it can be dissolved. */
+  illustrationRef?: React.Ref<HTMLDivElement>
+  /** Layer drawn over the illustration (the real upload screen during the intro animation). */
+  overlay?: React.ReactNode
+  overlayRef?: React.Ref<HTMLDivElement>
+}
+
+/** Inner width/height of the window's screen, in design pixels. */
+export const SCREEN_W = 700
+export const SCREEN_H = 428
+
+export function EditorMock({ screenRef, illustrationRef, overlay, overlayRef }: EditorMockProps) {
   return (
     <div className="h-[470px] w-[720px] rounded-[18px] bg-[#1c1b1f] px-2.5 pb-2.5 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
       {/* window chrome */}
@@ -58,7 +72,23 @@ export function EditorMock() {
         <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
       </div>
 
-      <div className="h-[428px] overflow-hidden rounded-[10px] bg-stone-50 text-stone-900">
+      <div ref={screenRef} className="relative h-[428px] overflow-hidden rounded-[10px] bg-stone-50 dark:bg-stone-950">
+        <div ref={illustrationRef} className="absolute inset-0">
+          <EditorIllustration />
+        </div>
+        {overlay && (
+          <div ref={overlayRef} className="absolute inset-0" style={{ opacity: 0 }}>
+            {overlay}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function EditorIllustration() {
+  return (
+      <div className="h-full overflow-hidden bg-stone-50 text-stone-900">
         {/* app header */}
         <div className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-2.5">
           <div className="flex items-center gap-1.5 text-[13px] font-bold">
@@ -154,6 +184,5 @@ export function EditorMock() {
           </div>
         </div>
       </div>
-    </div>
   )
 }

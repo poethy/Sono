@@ -41,10 +41,15 @@ Stack: Vite + React 19 + TypeScript + Tailwind 4, `@ffmpeg/ffmpeg` (single-threa
 
 ## Landing
 
-The landing (`/`) shows a browser window with an illustration of the editor (`src/landing/EditorMock.tsx`)
-and, in front of it, a phone with a live WhatsApp-style group chat (`src/landing/ChatDemo.tsx`).
-Below 768 px only the phone is shown. The editor itself lives at `/crear`.
+The landing (`/`) is one long scroll page with smooth scrolling ([Lenis](https://github.com/darkroomengineering/lenis)):
 
+- `src/landing/Story.tsx`: hero and "Cómo funciona" as one pinned scene scrubbed by scroll. The phone rises
+  from under the headline, the page turns dark and four steps play around it (phone screens in
+  `StepScreens.tsx`; the last one is the live group chat from `ChatDemo.tsx`).
+- `src/landing/Sections.tsx`: marquee band, the scroll-lit statement and the features bento.
+- `src/landing/Landing.tsx`: nav, closing call to action with the editor window (`EditorMock.tsx`), and the
+  "Abrir el editor" transition that zooms into that window and lands on the real `/crear` page.
+- Palette and fonts (Bricolage Grotesque, Geist) are tokens in `src/index.css` (`paper`, `ink`, `volt`).
 - Demo texts: `src/landing/chatScript.ts`
 - Stickers: `src/landing/stickers.ts`; drop real files in `public/stickers/` and set `src`
   (animated WebP, GIF or MP4, square 512×512 with a transparent background looks best).

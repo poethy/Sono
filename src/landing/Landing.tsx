@@ -1,12 +1,28 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { ChatDemo } from './ChatDemo'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { EditorMock } from './EditorMock'
-import { Phone } from './Phone'
+import {
+  CROSSFADE_MS,
+  EASE_IN_OUT_EXPO,
+  EASE_OUT_EXPO,
+  FADE_OUT,
+  FADE_OUT_MS,
+  FADE_STAGGER_MS,
+  SCREEN_IN,
+  SCREEN_OUT,
+  ZOOM_DELAY_MS,
+  ZOOM_MS,
+  nextFrame,
+  prefersReducedMotion,
+} from './introAnimation'
+import { lockScroll, pauseScroll, scrollToY, useReveal, useSmoothScroll } from './scroll'
+import { Band, Features, Statement } from './Sections'
+import { Story } from './Story'
+import { UploadPagePreview } from './UploadPagePreview'
 
-/** Design size of the hero composition; it is scaled as a whole to fit the screen. */
-const STAGE_W = 920
-const STAGE_H = 640
-/** Below this width there is no room for the browser window, so only the phone is shown. */
+/** Design size of the editor window in the closing section; it is scaled to fit. */
+const WIN_W = 720
+const WIN_H = 470
+/** Below this width there is no room for the editor window. */
 const WIDE_QUERY = '(min-width: 768px)'
 
 function useMediaQuery(query: string) {
@@ -20,17 +36,21 @@ function useMediaQuery(query: string) {
   return matches
 }
 
-/** Browser window with the editor, and the phone with the live group chat in front of it. */
-function HeroComposition() {
+interface WindowProps {
+  screenRef: RefObject<HTMLDivElement | null>
+  illustrationRef: RefObject<HTMLDivElement | null>
+  overlayRef: RefObject<HTMLDivElement | null>
+  showUploadPage: boolean
+}
+
+/** The editor in a browser window, scaled as a whole. "Crea el tuyo" zooms into its screen. */
+function EditorWindow({ screenRef, illustrationRef, overlayRef, showUploadPage }: WindowProps) {
   const box = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0)
 
   useLayoutEffect(() => {
     const el = box.current!
-    const update = () => {
-      const maxH = Math.max(420, window.innerHeight * 0.68)
-      setScale(Math.min(el.clientWidth / STAGE_W, maxH / STAGE_H, 1.15))
-    }
+    const update = () => setScale(Math.min(el.clientWidth / WIN_W, (window.innerHeight * 0.58) / WIN_H, 1.3))
     update()
     const ro = new ResizeObserver(update)
     ro.observe(el)
@@ -42,67 +62,198 @@ function HeroComposition() {
   }, [])
 
   return (
-    <div ref={box} className="w-full max-w-[1060px]">
-      <div className="relative mx-auto" style={{ width: STAGE_W * scale, height: STAGE_H * scale }}>
+    <div ref={box} className="w-full">
+      <div className="relative mx-auto" style={{ width: WIN_W * scale, height: WIN_H * scale }}>
         <div
           className="absolute top-0 left-0 origin-top-left"
-          style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, visibility: scale ? 'visible' : 'hidden' }}
+          style={{ width: WIN_W, height: WIN_H, transform: `scale(${scale})`, visibility: scale ? 'visible' : 'hidden' }}
         >
-          <div className="absolute top-[78px] left-0">
-            <EditorMock />
-          </div>
-          <div className="absolute top-0 right-0 h-[640px]">
-            <Phone className="h-full">
-              <ChatDemo />
-            </Phone>
-          </div>
+          <EditorMock
+            screenRef={screenRef}
+            illustrationRef={illustrationRef}
+            overlayRef={overlayRef}
+            overlay={showUploadPage ? <UploadPagePreview /> : undefined}
+          />
         </div>
       </div>
     </div>
   )
 }
 
-export function Landing({ onCreate }: { onCreate: () => void }) {
-  const wide = useMediaQuery(WIDE_QUERY)
-
+function Arrow({ className = '' }: { className?: string }) {
   return (
-    <div className="landing relative flex min-h-svh flex-col overflow-hidden bg-[#050607] text-white">
-      {/* soft glow behind the composition */}
-      <div
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[80vmin] w-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #00a88455 0%, #00a88400 70%)' }}
-      />
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+      <path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3">
-        <span className="flex items-center gap-2 font-bold tracking-tight">
+function Nav({ onCreate, navRef }: { onCreate: () => void; navRef: (el: HTMLElement | null) => void }) {
+  const toSteps = () => {
+    const el = document.getElementById('como-funciona')
+    if (el) scrollToY(el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * 0.17)
+  }
+  const toWhy = () => {
+    const el = document.getElementById('por-que')
+    if (el) scrollToY(el.getBoundingClientRect().top + window.scrollY - 40)
+  }
+  return (
+    <header ref={navRef} className="fixed inset-x-0 top-3 z-50 px-3 md:top-4">
+      <div className="mx-auto flex max-w-[1100px] items-center justify-between rounded-full bg-paper/80 py-1.5 pr-1.5 pl-4 text-ink shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] ring-1 ring-ink/10 backdrop-blur-xl">
+        <button onClick={() => scrollToY(0)} className="font-display flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em]">
           <img src="/favicon.svg" alt="" className="h-7 w-7" />
-          Sono
-        </span>
-        <button onClick={onCreate} className="text-sm font-medium text-white/70 transition hover:text-white">
-          Crear sticker →
+          sono
         </button>
-      </header>
-
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center gap-5 px-4 pb-8">
-        <p className="text-center text-sm tracking-wide text-white/60 sm:text-base">Stickers con sonido para tus chats</p>
-        {wide ? (
-          <HeroComposition />
-        ) : (
-          <Phone>
-            <ChatDemo />
-          </Phone>
-        )}
+        <nav className="hidden items-center gap-7 text-[14px] text-ink/70 md:flex">
+          <button onClick={toSteps} className="transition hover:text-ink">
+            Cómo funciona
+          </button>
+          <button onClick={toWhy} className="transition hover:text-ink">
+            Por qué Sono
+          </button>
+        </nav>
         <button
           onClick={onCreate}
-          className="group inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-base font-semibold text-black shadow-[0_10px_40px_-10px_rgba(0,168,132,0.8)] transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98]"
+          className="group inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-semibold text-paper transition hover:bg-ink-2"
         >
-          Crea el tuyo
-          <span className="transition group-hover:translate-x-0.5">→</span>
+          Crear sticker
+          <Arrow className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </button>
+      </div>
+    </header>
+  )
+}
+
+export function Landing({ onCreate }: { onCreate: () => void }) {
+  useSmoothScroll()
+  const wide = useMediaQuery(WIDE_QUERY)
+  const root = useRef<HTMLDivElement>(null)
+  const closing = useRef<HTMLElement>(null)
+  const screen = useRef<HTMLDivElement>(null)
+  const illustration = useRef<HTMLDivElement>(null)
+  const overlay = useRef<HTMLDivElement>(null)
+  const fading = useRef<(HTMLElement | null)[]>([])
+  const running = useRef(false)
+  const [showUploadPage, setShowUploadPage] = useState(false)
+
+  useReveal(closing)
+  // Undo the scroll lock from the transition once the landing is gone.
+  useLayoutEffect(() => () => void (document.documentElement.style.overflow = ''), [])
+
+  /**
+   * "Crea el tuyo". When the editor window is on screen, its illustration dissolves into the real
+   * upload page and the camera zooms in until it fills the viewport. Anywhere else, the page
+   * simply fades out.
+   */
+  const playIntro = async () => {
+    if (running.current) return
+    running.current = true
+    if (prefersReducedMotion()) return onCreate()
+    pauseScroll()
+
+    const tv = screen.current
+    const r = tv?.getBoundingClientRect()
+    // Zoom only when a good part of the window is on screen; the maths works even if it's partly cut off.
+    const shown = r ? Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0) : 0
+    const inView = wide && r && shown >= r.height * 0.35
+    if (!tv || !r || !inView || !root.current) {
+      await root.current?.animate(
+        [
+          { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' },
+          { opacity: 0, filter: 'blur(10px)', transform: 'scale(0.985)' },
+        ],
+        { duration: 500, easing: EASE_OUT_EXPO, fill: 'forwards' },
+      ).finished
+      return onCreate()
+    }
+
+    // Mount the upload screen (invisible), then let everything around the window glide out.
+    setShowUploadPage(true)
+    fading.current.forEach((el, i) =>
+      el?.animate(FADE_OUT, { duration: FADE_OUT_MS, delay: i * FADE_STAGGER_MS, easing: EASE_OUT_EXPO, fill: 'forwards' }),
+    )
+    await nextFrame()
+    const fadeOpts = { duration: CROSSFADE_MS, easing: EASE_OUT_EXPO, fill: 'forwards' as const }
+    illustration.current?.animate(SCREEN_OUT, fadeOpts)
+    await overlay.current?.animate(SCREEN_IN, fadeOpts).finished
+    await new Promise((res) => setTimeout(res, ZOOM_DELAY_MS))
+
+    // Zoom the whole page (origin at its top-left, which is above the viewport when scrolled)
+    // so the window's screen ends up exactly covering the viewport.
+    lockScroll()
+    const s = tv.getBoundingClientRect()
+    const page = root.current.getBoundingClientRect()
+    const k = window.innerWidth / s.width
+    const tx = -page.left - k * (s.left - page.left)
+    const ty = -page.top - k * (s.top - page.top)
+    root.current.style.transformOrigin = '0 0'
+    await root.current.animate([{ transform: 'none' }, { transform: `translate(${tx}px, ${ty}px) scale(${k})` }], {
+      duration: ZOOM_MS,
+      easing: EASE_IN_OUT_EXPO,
+      fill: 'forwards',
+    }).finished
+    onCreate()
+  }
+
+  return (
+    <div ref={root} className="landing grain relative bg-paper text-ink">
+      <Nav onCreate={playIntro} navRef={(el) => void (fading.current[5] = el)} />
+      <main>
+        <Story onCreate={playIntro} />
+        <Band />
+        <Statement />
+        <Features />
+
+        {/* closing call to action */}
+        <section ref={closing} className="relative overflow-hidden bg-ink px-4 pt-24 pb-20 text-paper md:pt-32 md:pb-28">
+          <div className="mx-auto flex max-w-[1280px] flex-col items-center">
+            <div ref={(el) => void (fading.current[0] = el)} className="reveal mb-6 font-mono text-[12px] tracking-[0.2em] text-paper/50 uppercase">
+              Tu turno
+            </div>
+            <h2
+              ref={(el) => void (fading.current[1] = el)}
+              className="reveal font-display text-center leading-[0.84] font-extrabold tracking-[-0.045em]"
+              style={{ fontSize: 'clamp(56px, 11vw, 196px)' }}
+            >
+              Crea el <span className="text-volt">tuyo.</span>
+            </h2>
+            <p
+              ref={(el) => void (fading.current[2] = el)}
+              className="reveal mt-6 max-w-[30rem] text-center text-[16px] leading-relaxed text-paper/60"
+            >
+              Sube un video, recorta el momento y elige el sonido. En menos de un minuto lo tienes en el grupo.
+            </p>
+            <button
+              ref={(el) => void (fading.current[3] = el)}
+              onClick={playIntro}
+              className="reveal group mt-8 inline-flex items-center gap-3 rounded-full bg-volt py-2 pr-2 pl-7 text-[16px] font-semibold text-ink transition hover:scale-[1.03] active:scale-[0.98]"
+            >
+              Abrir el editor
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-volt transition group-hover:rotate-[-45deg]">
+                <Arrow className="h-5 w-5" />
+              </span>
+            </button>
+            {wide && (
+              <div className="reveal mt-16 w-full" style={{ ['--delay' as string]: '150ms' }}>
+                <EditorWindow screenRef={screen} illustrationRef={illustration} overlayRef={overlay} showUploadPage={showUploadPage} />
+              </div>
+            )}
+          </div>
+        </section>
       </main>
 
-      <footer className="relative z-10 px-4 pb-4 text-center text-[11px] text-white/35">
-        Sono no está afiliado a WhatsApp ni a Meta.
+      <footer ref={(el) => void (fading.current[4] = el)} className="relative overflow-hidden bg-ink px-4 pt-6 text-paper md:px-8">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-3 border-t border-white/10 pt-6 text-[13px] text-paper/45 md:flex-row md:justify-between">
+          <span>Sono no está afiliado a WhatsApp ni a Meta.</span>
+          <span>Hecho en el navegador · Sin servidores · {new Date().getFullYear()}</span>
+        </div>
+        <div
+          className="font-display pointer-events-none mt-6 -mb-[0.13em] text-center leading-[0.8] font-extrabold tracking-[-0.06em] text-paper select-none"
+          style={{ fontSize: '31vw' }}
+          aria-hidden
+        >
+          sono<span className="text-volt">.</span>
+        </div>
       </footer>
     </div>
   )
