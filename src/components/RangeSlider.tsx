@@ -138,14 +138,14 @@ export function RangeSlider({ total, start, end, min, max, onChange, thumbnails,
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={k === 'start' ? start : end}
-            className="absolute inset-y-0 z-10 flex w-4 -translate-x-1/2 cursor-ew-resize items-center justify-center rounded-md bg-brand-500 outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
+            className="absolute inset-y-0 z-10 flex w-4 -translate-x-1/2 cursor-ew-resize items-center justify-center rounded-md bg-brand-500 outline-none before:absolute before:inset-y-0 before:-inset-x-3 before:content-[''] focus-visible:ring-2 focus-visible:ring-brand-700"
             style={{ left: pct(k === 'start' ? start : end) }}
             onPointerDown={onDown(k)}
             onPointerMove={onMove}
             onPointerUp={onUp}
             onKeyDown={onKey(k)}
           >
-            <div className="h-5 w-0.5 rounded bg-white/90" />
+            <div className="h-5 w-0.5 rounded bg-ink/60" />
           </div>
         ))}
       </div>

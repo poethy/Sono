@@ -74,7 +74,7 @@ export function AudioPanel({ project, dispatch }: Props) {
   }
 
   const modes: [AudioMode, string, boolean][] = [
-    ['original', 'Sonido del video', !isImage && src.hasAudio !== false],
+    ['original', 'Del video', !isImage && src.hasAudio !== false],
     ['replace', isImage ? 'Agregar audio' : 'Otro audio', true],
     ['mute', 'Sin sonido', true],
   ]

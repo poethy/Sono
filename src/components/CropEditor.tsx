@@ -93,7 +93,10 @@ export function CropEditor({ project, dispatch }: Props) {
           <span className="text-xs text-stone-400">El WebP usa bordes transparentes.</span>
         </label>
       )}
-      <p className="mt-2 text-xs text-stone-400">Arrastra para mover el cuadro y usa el zoom o la rueda del ratón para acercar.</p>
+      <p className="mt-2 text-xs text-stone-400">
+        <span className="pointer-coarse:hidden">Arrastra para mover el cuadro y usa el zoom o la rueda del ratón para acercar.</span>
+        <span className="hidden pointer-coarse:inline">Arrastra para mover el cuadro y pellizca o usa el zoom para acercar.</span>
+      </p>
     </div>
   )
 }

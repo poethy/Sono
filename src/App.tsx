@@ -58,7 +58,7 @@ export default function App({ onHome }: { onHome: () => void }) {
   const stepIndex = STEPS.indexOf(step)
 
   return (
-    <div className="min-h-screen">
+    <div className={`min-h-screen ${step === 'edit' ? 'pb-32 lg:pb-0' : ''}`}>
       <EditorHeader
         stepIndex={stepIndex}
         engine={engine}
@@ -80,7 +80,8 @@ export default function App({ onHome }: { onHome: () => void }) {
             <div className="space-y-6">
               <Preview project={project} />
               <AudioPanel project={project} dispatch={dispatch} />
-              <div>
+              {/* On phones the action bar sticks to the bottom so "Crear sticker" is always in reach. */}
+              <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-stone-50/90 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-lg lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none dark:border-stone-800 dark:bg-stone-950/90 lg:dark:bg-transparent">
                 <button className="btn-primary w-full py-3.5 text-base" disabled={!!blocker || engine === 'error'} onClick={() => setStep('export')}>
                   Crear sticker
                 </button>
@@ -88,7 +89,7 @@ export default function App({ onHome }: { onHome: () => void }) {
                 {engine === 'error' && (
                   <p className="mt-2 text-center text-xs text-red-600">No se pudo cargar el motor de video. Recarga la página.</p>
                 )}
-                <button className="mt-3 w-full text-center text-sm text-stone-500 hover:underline" onClick={restart}>
+                <button className="mt-2 w-full text-center text-sm text-stone-500 hover:underline lg:mt-3" onClick={restart}>
                   Usar otro archivo
                 </button>
               </div>
