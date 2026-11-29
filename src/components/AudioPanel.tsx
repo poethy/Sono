@@ -148,7 +148,7 @@ export function AudioPanel({ project, dispatch }: Props) {
                 <span className="truncate">
                   🎵 {audio.name} · {formatSeconds(audio.duration)}
                 </span>
-                <button className="text-xs font-semibold text-brand-700 hover:underline" onClick={() => dispatch({ type: 'audio', clip: null })}>
+                <button className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-500" onClick={() => dispatch({ type: 'audio', clip: null })}>
                   Cambiar
                 </button>
               </div>

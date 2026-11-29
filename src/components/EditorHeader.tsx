@@ -11,18 +11,18 @@ interface Props {
 /** Top bar of the editor (/crear). Also drawn inside the landing's window during the intro animation. */
 export function EditorHeader({ stepIndex, engine, onHome }: Props) {
   return (
-    <header className="border-b border-stone-200 bg-white/80 backdrop-blur dark:border-stone-800 dark:bg-stone-950/80">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <button onClick={onHome} className="flex items-center gap-2 font-bold tracking-tight">
+    <header className="px-3 pt-3 md:pt-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/70 py-2 pr-5 pl-4 ring-1 ring-stone-900/10 backdrop-blur dark:bg-stone-900/80 dark:ring-white/10">
+        <button onClick={onHome} className="font-display flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em]">
           <img src="/favicon.svg" alt="" className="h-7 w-7" />
-          Sono
+          sono
         </button>
         <ol className="hidden items-center gap-2 text-sm sm:flex">
           {STEP_LABELS.map((label, i) => (
             <li key={label} className="flex items-center gap-2">
               <span
                 className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                  i <= stepIndex ? 'bg-brand-600 text-white' : 'bg-stone-200 text-stone-500 dark:bg-stone-800'
+                  i <= stepIndex ? 'bg-ink text-volt dark:bg-volt dark:text-ink' : 'bg-stone-200 text-stone-500 dark:bg-stone-800'
                 }`}
               >
                 {i + 1}

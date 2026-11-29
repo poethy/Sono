@@ -37,7 +37,7 @@ export function Uploader({ onFile, error, busy }: Props) {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Stickers con sonido, en segundos</h1>
+        <h1 className="font-display text-[40px] leading-[0.95] font-extrabold tracking-[-0.04em] sm:text-[56px]">Stickers con sonido, en segundos</h1>
         <p className="mt-3 text-stone-600 dark:text-stone-400">
           Sube un video, o una imagen con un audio. Recórtalo, elige el fragmento y llévalo a WhatsApp.
           Todo se procesa en tu dispositivo: nada se sube a ningún servidor.
@@ -56,14 +56,16 @@ export function Uploader({ onFile, error, busy }: Props) {
         disabled={busy}
         className={`flex w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed px-6 py-16 text-center transition ${
           over
-            ? 'border-brand-500 bg-brand-50 dark:bg-brand-700/20'
-            : 'border-stone-300 bg-white hover:border-brand-500 hover:bg-brand-50/50 dark:border-stone-700 dark:bg-stone-900 dark:hover:bg-stone-800'
+            ? 'border-ink bg-brand-50 dark:border-volt dark:bg-brand-700/20'
+            : 'border-stone-300 bg-white hover:border-ink hover:bg-brand-50/60 dark:hover:border-volt dark:border-stone-700 dark:bg-stone-900 dark:hover:bg-stone-800'
         }`}
       >
-        <svg className="h-12 w-12 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-          <path d="M12 16V4m0 0-4 4m4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" strokeLinecap="round" />
-        </svg>
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-volt">
+          <svg className="h-7 w-7 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+            <path d="M12 16V4m0 0-4 4m4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" strokeLinecap="round" />
+          </svg>
+        </span>
         <span className="text-lg font-semibold">{busy ? 'Leyendo archivo…' : 'Arrastra aquí tu video o imagen'}</span>
         <span className="text-sm text-stone-500">o toca para elegir · MP4, MOV, WebM, PNG, JPG, GIF</span>
       </button>
@@ -86,10 +88,10 @@ export function Uploader({ onFile, error, busy }: Props) {
           ['3', 'Envía', 'Descarga el video y conviértelo en sticker desde WhatsApp.'],
         ].map(([n, title, text]) => (
           <li key={n} className="card">
-            <div className="mb-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
-              {n}
+            <div className="mb-3 font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
+              0{n} / 03
             </div>
-            <div className="font-semibold">{title}</div>
+            <div className="font-display text-[22px] font-bold tracking-[-0.02em]">{title}</div>
             <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{text}</p>
           </li>
         ))}

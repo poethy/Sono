@@ -154,7 +154,7 @@ function Results({ result }: { result: ExportResult }) {
             'Mantén el sonido original (icono de audio arriba) y guarda el sticker.',
           ].map((t, i) => (
             <li key={i} className="flex gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-volt dark:bg-volt dark:text-ink">
                 {i + 1}
               </span>
               {t}

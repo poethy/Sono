@@ -10,7 +10,7 @@ const WAVE = [30, 55, 40, 75, 60, 90, 45, 70, 85, 50, 65, 95, 55, 40, 80, 60, 35
 
 function Card({ title, children, className = '' }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-xl border border-stone-200 bg-white p-3 shadow-sm ${className}`}>
+    <div className={`rounded-[14px] border border-stone-200/70 bg-white p-3 ${className}`}>
       <div className="mb-2 text-[11px] font-semibold text-stone-800">{title}</div>
       {children}
     </div>
@@ -91,16 +91,16 @@ function EditorIllustration() {
       <div className="h-full overflow-hidden bg-stone-50 text-stone-900">
         {/* app header */}
         <div className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-2.5">
-          <div className="flex items-center gap-1.5 text-[13px] font-bold">
+          <div className="font-display flex items-center gap-1.5 text-[14px] font-extrabold tracking-[-0.03em]">
             <img src="/favicon.svg" alt="" className="h-5 w-5" />
-            Sono
+            sono
           </div>
           <div className="flex items-center gap-1.5 text-[10px]">
             {['Subir', 'Editar', 'Descargar'].map((s, i) => (
               <span key={s} className="flex items-center gap-1">
                 <span
                   className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold ${
-                    i <= 1 ? 'bg-brand-600 text-white' : 'bg-stone-200 text-stone-500'
+                    i <= 1 ? 'bg-ink text-volt' : 'bg-stone-200 text-stone-500'
                   }`}
                 >
                   {i + 1}
@@ -180,7 +180,7 @@ function EditorIllustration() {
                 <div className="absolute inset-y-0 left-[20%] w-[38%] rounded border-y-2 border-brand-500 bg-brand-500/10" />
               </div>
             </Card>
-            <div className="rounded-xl bg-brand-600 py-2 text-center text-[11px] font-semibold text-white">Crear sticker</div>
+            <div className="rounded-full bg-ink py-2 text-center text-[11px] font-semibold text-paper">Crear sticker</div>
           </div>
         </div>
       </div>

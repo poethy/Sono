@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#25D366"/><path d="M18 22h10l10-8v36l-10-8H18z" fill="#fff"/><path d="M44 24c3 2 4 5 4 8s-1 6-4 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Sono mark: a sound sticker with its corner peeling off -->
+  <path d="M16 4h32a12 12 0 0 1 12 12v22L38 60H16A12 12 0 0 1 4 48V16A12 12 0 0 1 16 4z" fill="#cdf24a"/>
+  <path d="M60 38c-6 1.5-11.5 1.6-15 4.4-3 2.4-3.6 7.8-7 17.6z" fill="#9dbb2a"/>
+  <path d="M60 38c-6 1.5-11.5 1.6-15 4.4-3 2.4-3.6 7.8-7 17.6" fill="none" stroke="#0d0d0b" stroke-opacity=".18" stroke-width="1.2" stroke-linejoin="round"/>
+  <g fill="#0d0d0b">
+    <rect x="13" y="22" width="6" height="18" rx="3"/>
+    <rect x="22.5" y="14" width="6" height="34" rx="3"/>
+    <rect x="32" y="19" width="6" height="24" rx="3"/>
+    <rect x="41.5" y="25" width="6" height="12" rx="3"/>
+  </g>
+</svg>
