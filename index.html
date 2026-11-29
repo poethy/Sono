@@ -10,6 +10,17 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap"
     />
+    <script>
+      // Apply the saved or system theme before first paint (see src/lib/theme.ts).
+      ;(function () {
+        var t = null
+        try {
+          t = localStorage.getItem('sono-theme')
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      })()
+    </script>
     <title>Sono · Stickers con sonido</title>
     <meta name="description" content="Crea stickers con sonido para WhatsApp desde un video o una imagen con audio. Todo en tu navegador." />
   </head>

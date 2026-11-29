@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` follows <html data-theme="dark">, set from the user's choice or the system (src/lib/theme.ts). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   /* Accent: the landing's "volt". 500 is the fill; 700 is the readable text shade on light surfaces. */
   --color-brand-50: #f7fbe3;
@@ -36,7 +39,10 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {

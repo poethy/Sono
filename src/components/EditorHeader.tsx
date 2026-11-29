@@ -1,3 +1,5 @@
+import { useTheme } from '../lib/theme'
+
 export type Engine = 'loading' | 'ready' | 'error'
 
 export const STEP_LABELS = ['Subir', 'Editar', 'Descargar']
@@ -12,7 +14,7 @@ interface Props {
 export function EditorHeader({ stepIndex, engine, onHome }: Props) {
   return (
     <header className="px-3 pt-3 md:pt-4">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/70 py-2 pr-5 pl-4 ring-1 ring-stone-900/10 backdrop-blur dark:bg-stone-900/80 dark:ring-white/10">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/70 py-2 pr-2 pl-4 ring-1 ring-stone-900/10 backdrop-blur dark:bg-stone-900/80 dark:ring-white/10">
         <button onClick={onHome} className="font-display flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em]">
           <img src="/favicon.svg" alt="" className="h-7 w-7" />
           sono
@@ -32,13 +34,44 @@ export function EditorHeader({ stepIndex, engine, onHome }: Props) {
             </li>
           ))}
         </ol>
-        <span
-          className={`text-xs ${engine === 'error' ? 'text-red-600' : 'text-stone-400'}`}
-          title="El motor de video (ffmpeg) se descarga una vez y queda en caché"
-        >
-          {engine === 'loading' ? 'Cargando motor…' : engine === 'ready' ? '● Motor listo' : 'Error al cargar el motor'}
-        </span>
+        <div className="flex items-center gap-3">
+          <span
+            className={`text-xs ${engine === 'error' ? 'text-red-600' : 'text-stone-400'}`}
+            title="El motor de video (ffmpeg) se descarga una vez y queda en caché"
+          >
+            {engine === 'loading' ? 'Cargando motor…' : engine === 'ready' ? '● Motor listo' : 'Error al cargar el motor'}
+          </span>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
+  )
+}
+
+function ThemeToggle() {
+  const { theme, toggle } = useTheme()
+  const dark = theme === 'dark'
+  const label = dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+      className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-700 transition hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+    >
+      {dark ? (
+        // sun: shown in dark mode, switches to light
+        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
+        </svg>
+      ) : (
+        // moon: shown in light mode, switches to dark
+        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      )}
+    </button>
   )
 }
