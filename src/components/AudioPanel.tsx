@@ -33,7 +33,8 @@ export function AudioPanel({ project, dispatch }: Props) {
   const audio = project.audio
   useEffect(() => {
     setPeaks([])
-    if (audio) audioPeaks(audio.blob).then(setPeaks)
+    // ~8 bars per second so the zoomed-in track (see RangeSlider) still shows detail on long songs.
+    if (audio) audioPeaks(audio.blob, Math.round(Math.min(2400, Math.max(120, audio.duration * 8)))).then(setPeaks)
   }, [audio])
 
   useEffect(() => () => recorder.current?.cancel(), [])
