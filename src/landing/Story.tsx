@@ -99,6 +99,8 @@ export function Story({ onCreate }: { onCreate: () => void }) {
       hero.current.style.opacity = String(1 - range(t, 0.15, 0.7))
       hero.current.style.filter = `blur(${range(t, 0.15, 0.7) * 10}px)`
       hero.current.style.visibility = t >= 0.99 ? 'hidden' : 'visible'
+      // Once it starts fading, let clicks through to the step tabs underneath.
+      hero.current.style.pointerEvents = t > 0.3 ? 'none' : ''
     }
     const ph = phone.current
     if (ph) {
@@ -273,7 +275,8 @@ export function Story({ onCreate }: { onCreate: () => void }) {
         })}
 
         {/* the phone */}
-        <div className="absolute top-[27svh] left-1/2 -translate-x-1/2 md:top-1/2 md:-translate-y-1/2">
+        {/* decorative: its untransformed box would otherwise sit over the hero buttons and eat their clicks */}
+        <div className="pointer-events-none absolute top-[27svh] left-1/2 -translate-x-1/2 md:top-1/2 md:-translate-y-1/2">
           <div ref={phone} className="will-change-transform">
             <Phone className="h-[58svh] md:h-[min(76svh,800px)]">
               <div className="relative h-full">
