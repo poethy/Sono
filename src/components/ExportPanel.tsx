@@ -4,7 +4,9 @@ import { editorText } from '../i18n/editor'
 import { ExportError, exportSticker, type ExportResult, type ExportStage } from '../lib/exporters'
 import { MAX_WEBP_BYTES } from '../lib/ffmpegArgs'
 import { formatBytes } from '../lib/media'
-import type { Project } from '../state/project'
+import { canShareFile, detectPlatform, type Platform } from '../lib/share'
+import { stickerDuration, type Project } from '../state/project'
+import { PublishCard } from '../community/PublishCard'
 
 interface Props {
   project: Project
@@ -16,29 +18,6 @@ type State =
   | { status: 'working'; progress: number; stage: ExportStage | 'loading' }
   | { status: 'done'; result: ExportResult }
   | { status: 'error'; error: unknown }
-
-function canShareFile(file: File) {
-  return typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
-}
-
-/** iPhone/iPad, including iPadOS which reports itself as a Mac. */
-const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-const isAndroid = () => /Android/i.test(navigator.userAgent)
-
-type Platform = 'ios-share' | 'ios' | 'android' | 'desktop'
-
-/**
- * Where a downloaded MP4 ends up decides how we tell people to get it into the gallery, which is
- * where WhatsApp's "Create sticker" picks it from:
- * - iPhone: a download goes to the Files app, not Photos. The share sheet's "Save Video" puts it
- *   in Photos directly, so that becomes the main button when sharing files is supported.
- * - Android: downloads land in the Downloads folder, which gallery apps already show.
- */
-function detectPlatform(file: File): Platform {
-  if (isIOS()) return canShareFile(file) ? 'ios-share' : 'ios'
-  if (isAndroid()) return 'android'
-  return 'desktop'
-}
 
 export function ExportPanel({ project, onBack, onRestart }: Props) {
   const t = useT(editorText).export
@@ -97,12 +76,12 @@ export function ExportPanel({ project, onBack, onRestart }: Props) {
         </div>
       )}
 
-      {state.status === 'done' && <Results result={state.result} />}
+      {state.status === 'done' && <Results result={state.result} duration={stickerDuration(project)} />}
     </div>
   )
 }
 
-function Results({ result }: { result: ExportResult }) {
+function Results({ result, duration }: { result: ExportResult; duration: number }) {
   const t = useT(editorText).export
   const [urls, setUrls] = useState<{ mp4: string; webp: string } | null>(null)
   useEffect(() => {
@@ -203,6 +182,7 @@ function Results({ result }: { result: ExportResult }) {
           {t.betaNote}
         </p>
       </div>
+      <PublishCard result={result} duration={duration} className="order-4 sm:col-span-2" />
       </div>
     </div>
   )

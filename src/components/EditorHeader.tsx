@@ -1,6 +1,8 @@
 import { LangToggle, useT } from '../i18n'
 import { editorText } from '../i18n/editor'
 import { useTheme } from '../lib/theme'
+import { communityText } from '../i18n/community'
+import { Link } from '../lib/router'
 
 export type Engine = 'loading' | 'ready' | 'error'
 
@@ -13,6 +15,7 @@ interface Props {
 /** Top bar of the editor (/crear). Also drawn inside the landing's window during the intro animation. */
 export function EditorHeader({ stepIndex, engine, onHome }: Props) {
   const t = useT(editorText).header
+  const explore = useT(communityText).nav.explore
   return (
     <header className="px-3 pt-3 md:pt-4">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/70 py-2 pr-2 pl-4 ring-1 ring-stone-900/10 backdrop-blur dark:bg-stone-900/80 dark:ring-white/10">
@@ -43,6 +46,9 @@ export function EditorHeader({ stepIndex, engine, onHome }: Props) {
           >
             {engine === 'loading' ? t.engineLoading : engine === 'ready' ? t.engineReady : t.engineError}
           </span>
+          <Link to="/explorar" className="hidden rounded-full px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100 md:block dark:text-stone-300 dark:hover:bg-stone-800">
+            {explore}
+          </Link>
           <LangToggle />
           <ThemeToggle />
         </div>
@@ -51,7 +57,7 @@ export function EditorHeader({ stepIndex, engine, onHome }: Props) {
   )
 }
 
-function ThemeToggle() {
+export function ThemeToggle() {
   const t = useT(editorText).header
   const { theme, toggle } = useTheme()
   const dark = theme === 'dark'

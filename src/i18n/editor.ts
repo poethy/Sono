@@ -13,7 +13,7 @@ const es = {
   uploader: {
     title: 'Stickers con sonido, en segundos',
     intro:
-      'Sube un video, o una imagen con un audio. Recórtalo, elige el fragmento y llévalo a WhatsApp. Todo se procesa en tu dispositivo: nada se sube a ningún servidor.',
+      'Sube un video, o una imagen con un audio. Recórtalo, elige el fragmento y llévalo a WhatsApp. Todo se procesa en tu dispositivo: nada se sube salvo que decidas publicarlo.',
     notMedia: 'Ese archivo no es un video ni una imagen.',
     tooBig: (size: string, max: string) => `El archivo pesa ${size}. El máximo es ${max}.`,
     reading: 'Leyendo archivo…',
@@ -88,7 +88,7 @@ const es = {
       noAudio: 'Sube o graba un audio.',
       tooShort: 'La selección es demasiado corta.',
     },
-    footer: 'Sono no está afiliado a WhatsApp ni a Meta. Tus archivos nunca salen de tu dispositivo.',
+    footer: 'Sono no está afiliado a WhatsApp ni a Meta. Tus archivos no salen de tu dispositivo salvo que los publiques.',
     madeBy: 'Hecho por',
     openSource: 'Código abierto en GitHub',
   },
@@ -155,7 +155,7 @@ const en: typeof es = {
   uploader: {
     title: 'Stickers with sound, in seconds',
     intro:
-      'Upload a video, or an image plus audio. Crop it, pick the moment and take it to WhatsApp. Everything runs on your device: nothing is uploaded to any server.',
+      'Upload a video, or an image plus audio. Crop it, pick the moment and take it to WhatsApp. Everything runs on your device: nothing is uploaded unless you choose to publish it.',
     notMedia: "That file isn't a video or an image.",
     tooBig: (size: string, max: string) => `The file is ${size}. The limit is ${max}.`,
     reading: 'Reading file…',
@@ -230,7 +230,7 @@ const en: typeof es = {
       noAudio: 'Upload or record some audio.',
       tooShort: 'The selection is too short.',
     },
-    footer: "Sono isn't affiliated with WhatsApp or Meta. Your files never leave your device.",
+    footer: "Sono isn't affiliated with WhatsApp or Meta. Your files stay on your device unless you publish them.",
     madeBy: 'Made by',
     openSource: 'Open source on GitHub',
   },

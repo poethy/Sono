@@ -54,6 +54,16 @@ The landing (`/`) is one long scroll page with smooth scrolling ([Lenis](https:/
 - Stickers: `src/landing/stickers.ts`; drop real files in `public/stickers/` and set `src`
   (animated WebP, GIF or MP4, square 512×512 with a transparent background looks best).
 
+## Community (optional)
+
+People can publish their stickers to a public gallery (`/explorar`), like and download others' stickers, and have a profile (`/u/<username>`). Creating stickers still works without an account and fully on-device; nothing is uploaded unless someone chooses "Publish".
+
+- Backend: [Supabase](https://supabase.com) (auth, Postgres, storage). Schema, triggers and row level security live in `supabase/migrations/`.
+- Client code: `src/community/` (client, auth, data access, pages) and `src/lib/router.ts` (tiny router for `/explorar`, `/s/:id`, `/u/:username`, `/perfil`, `/admin`).
+- Config: copy `.env.example` to `.env.local` with your project's URL and publishable key. Without them the editor works and community pages show "unavailable".
+- Sign-in: Google, GitHub and email magic links. In Supabase → Authentication → URL Configuration set the Site URL and add `https://<your-domain>/**` and `http://localhost:5173/**` as redirect URLs; Google and GitHub need OAuth apps whose callback is `https://<project>.supabase.co/auth/v1/callback`.
+- Moderation: each sticker can be reported; three reports hide it. Admins (`profiles.is_admin`, set by SQL) review them at `/admin`.
+
 ## Deploy
 
 `dist/` is a plain static site and needs no special headers. Note that `ffmpeg-core.wasm` is about 32 MB: it works on Vercel, Netlify and GitHub Pages, but **Cloudflare Pages rejects files over 25 MB**. If you deploy there, load the core from a CDN instead (change `coreURL`/`wasmURL` in `src/lib/ffmpeg.ts`).

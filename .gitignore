@@ -8,3 +8,4 @@ dist
 
 # Old 3D model downloads (no longer used)
 models-src/
+!.env.example

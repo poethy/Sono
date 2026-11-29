@@ -1,29 +1,59 @@
-import { useEffect, useState } from 'react'
 import App from './App'
-import { LangProvider } from './i18n'
+import { Admin } from './community/pages/Admin'
+import { Explore } from './community/pages/Explore'
+import { MyProfile } from './community/pages/MyProfile'
+import { ProfilePage } from './community/pages/ProfilePage'
+import { StickerPage } from './community/pages/StickerPage'
+import { AuthCallback, AuthProvider } from './community/auth'
+import { supabase } from './community/supabase'
+import { Notice, Page } from './community/ui'
+import { LangProvider, useT } from './i18n'
+import { communityText } from './i18n/community'
 import { Landing } from './landing/Landing'
+import { matchRoute, navigate, usePath, type Route } from './lib/router'
 
-const EDITOR_PATH = '/crear'
+/** Community pages need the backend; without it they say so instead of failing. */
+function Unavailable() {
+  const t = useT(communityText)
+  return (
+    <Page>
+      <Notice>{t.unavailable}</Notice>
+    </Page>
+  )
+}
 
-/** Tiny router: the landing lives at "/" and the editor at "/crear". */
-export default function Root() {
-  const [path, setPath] = useState(() => window.location.pathname)
-
-  useEffect(() => {
-    const onPop = () => setPath(window.location.pathname)
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-
-  const navigate = (to: string) => {
-    if (to !== window.location.pathname) window.history.pushState(null, '', to)
-    setPath(to)
-    window.scrollTo(0, 0)
+function Screen({ route }: { route: Route }) {
+  switch (route.name) {
+    case 'landing':
+      return <Landing onCreate={() => navigate('/crear')} />
+    case 'editor':
+      return <App onHome={() => navigate('/')} />
+    default:
+      if (!supabase) return <Unavailable />
   }
+  switch (route.name) {
+    case 'explore':
+      return <Explore />
+    case 'sticker':
+      return <StickerPage id={route.id} />
+    case 'profile':
+      return <ProfilePage username={route.username} />
+    case 'me':
+      return <MyProfile />
+    case 'admin':
+      return <Admin />
+    case 'authCallback':
+      return <AuthCallback />
+  }
+}
 
+export default function Root() {
+  const route = matchRoute(usePath())
   return (
     <LangProvider>
-      {path.startsWith(EDITOR_PATH) ? <App onHome={() => navigate('/')} /> : <Landing onCreate={() => navigate(EDITOR_PATH)} />}
+      <AuthProvider>
+        <Screen route={route} />
+      </AuthProvider>
     </LangProvider>
   )
 }

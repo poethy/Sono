@@ -19,6 +19,9 @@ import {
 } from './introAnimation'
 import { lockScroll, pauseScroll, scrollToY, useReveal, useSmoothScroll } from './scroll'
 import { Band, Features, Statement } from './Sections'
+import { CommunityTeaser } from '../community/Teaser'
+import { communityText } from '../i18n/community'
+import { Link } from '../lib/router'
 import { Story } from './Story'
 import { UploadPagePreview } from './UploadPagePreview'
 
@@ -101,6 +104,7 @@ function GitHubIcon() {
 
 function Nav({ onCreate, navRef }: { onCreate: () => void; navRef: (el: HTMLElement | null) => void }) {
   const t = useT(landingText).nav
+  const explore = useT(communityText).nav.explore
   const toSteps = () => {
     const el = document.getElementById('como-funciona')
     if (el) scrollToY(el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * 0.17)
@@ -124,6 +128,9 @@ function Nav({ onCreate, navRef }: { onCreate: () => void; navRef: (el: HTMLElem
           <button onClick={toWhy} className="transition hover:text-ink">
             {t.why}
           </button>
+          <Link to="/explorar" className="transition hover:text-ink">
+            {explore}
+          </Link>
         </nav>
         <div className="flex items-center gap-2">
           <LangToggle light />
@@ -220,6 +227,7 @@ export function Landing({ onCreate }: { onCreate: () => void }) {
         <Band />
         <Statement />
         <Features />
+        <CommunityTeaser />
 
         {/* closing call to action */}
         <section ref={closing} className="relative overflow-hidden bg-ink px-4 pt-24 pb-20 text-paper md:pt-32 md:pb-28">
