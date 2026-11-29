@@ -20,6 +20,7 @@ import {
 import { lockScroll, pauseScroll, scrollToY, useReveal, useSmoothScroll } from './scroll'
 import { Band, Features, Statement } from './Sections'
 import { CommunityTeaser } from '../community/Teaser'
+import { AccountButton } from '../community/ui'
 import { communityText } from '../i18n/community'
 import { Link } from '../lib/router'
 import { Story } from './Story'
@@ -119,7 +120,7 @@ function Nav({ onCreate, navRef }: { onCreate: () => void; navRef: (el: HTMLElem
         <button onClick={() => scrollToY(0)} className="font-display flex items-center gap-2 text-[19px] font-extrabold tracking-[-0.03em]">
           <img src="/favicon.svg" alt="" className="h-7 w-7" />
           {/* on the narrowest phones the logo alone leaves room for the language switch */}
-          <span className="max-[359px]:sr-only">sono</span>
+          <span className="max-[399px]:sr-only">sono</span>
         </button>
         <nav className="hidden items-center gap-7 text-[14px] text-ink/70 md:flex">
           <button onClick={toSteps} className="transition hover:text-ink">
@@ -132,15 +133,16 @@ function Nav({ onCreate, navRef }: { onCreate: () => void; navRef: (el: HTMLElem
             {explore}
           </Link>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 min-[340px]:gap-2">
           <LangToggle light />
           <button
             onClick={onCreate}
-            className="group inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-semibold whitespace-nowrap text-paper transition hover:bg-ink-2"
+            className="group inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-2.5 text-[14px] font-semibold whitespace-nowrap text-paper transition hover:bg-ink-2 max-[339px]:px-3 max-[339px]:text-[13px] sm:px-4"
           >
             {t.create}
-            <Arrow className="h-4 w-4 transition group-hover:translate-x-0.5 max-[359px]:hidden" />
+            <Arrow className="h-4 w-4 transition group-hover:translate-x-0.5 max-[419px]:hidden" />
           </button>
+          <AccountButton light />
         </div>
       </div>
     </header>

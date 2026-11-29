@@ -3,16 +3,15 @@ import { LangToggle, useT } from '../i18n'
 import { communityText } from '../i18n/community'
 import { Link, navigate } from '../lib/router'
 import { detectPlatform, downloadBlob, shareFile } from '../lib/share'
-import { ThemeToggle } from '../components/EditorHeader'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { countDownload, setLike } from './api'
 import { useAuth } from './auth'
-import { publicUrl, type Author, type Sticker } from './supabase'
+import { publicUrl, supabase, type Author, type Sticker } from './supabase'
 
 /* ---------------------------------------------------------------- layout */
 
 export function CommunityHeader() {
   const t = useT(communityText).nav
-  const { session, profile, openSignIn } = useAuth()
   return (
     <header className="px-3 pt-3 md:pt-4">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full bg-white/70 py-2 pr-2 pl-4 ring-1 ring-stone-900/10 backdrop-blur dark:bg-stone-900/80 dark:ring-white/10">
@@ -33,13 +32,7 @@ export function CommunityHeader() {
             <LangToggle />
           </span>
           <ThemeToggle />
-          {session ? (
-            <UserMenu />
-          ) : (
-            <button onClick={openSignIn} className="btn-primary px-4 py-2">
-              {t.signIn}
-            </button>
-          )}
+          <AccountButton />
         </div>
       </div>
     </header>
@@ -59,8 +52,36 @@ export function Notice({ children }: { children: ReactNode }) {
   return <div className="card py-12 text-center text-stone-500">{children}</div>
 }
 
+/**
+ * The account control for any header: the avatar menu when signed in, "Sign in" otherwise (an icon
+ * on narrow phones). `light` keeps light colours whatever the theme, for the always-cream landing.
+ */
+export function AccountButton({ light = false }: { light?: boolean }) {
+  const t = useT(communityText).nav
+  const { session, loading, openSignIn } = useAuth()
+  if (!supabase) return null
+  if (loading) return <span className="block h-9 w-9" aria-hidden />
+  if (session) return <UserMenu light={light} />
+  return (
+    <button
+      type="button"
+      onClick={openSignIn}
+      aria-label={t.signIn}
+      className={`flex h-9 items-center justify-center gap-2 rounded-full bg-stone-100 px-2.5 text-[14px] font-semibold text-stone-800 transition hover:bg-stone-200 sm:px-4 ${
+        light ? '' : 'dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700'
+      }`}
+    >
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] sm:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+      </svg>
+      <span className="hidden sm:inline">{t.signIn}</span>
+    </button>
+  )
+}
+
 /** Avatar button with a dropdown: view my profile, profile settings, moderation (admins), sign out. */
-function UserMenu() {
+function UserMenu({ light = false }: { light?: boolean }) {
   const t = useT(communityText).nav
   const { profile, signOut } = useAuth()
   const [open, setOpen] = useState(false)
@@ -80,6 +101,8 @@ function UserMenu() {
 
   const item = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-stone-100 dark:hover:bg-stone-800'
   const close = () => setOpen(false)
+  // Drop the dark-theme variants on the landing, which is always light.
+  const d = (cls: string) => (light ? cls.replace(/dark:\S+/g, '') : cls)
 
   return (
     <div ref={box} className="relative">
@@ -97,16 +120,16 @@ function UserMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute top-[calc(100%+10px)] right-0 z-50 w-60 rounded-2xl border border-stone-200 bg-white p-1.5 text-stone-900 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.35)] dark:border-white/10 dark:bg-stone-900 dark:text-stone-100"
+          className={d('absolute top-[calc(100%+10px)] right-0 z-50 w-60 rounded-2xl border border-stone-200 bg-white p-1.5 text-stone-900 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.35)] dark:border-white/10 dark:bg-stone-900 dark:text-stone-100')}
         >
           {profile && (
-            <div className="mb-1 border-b border-stone-200 px-3 pt-2 pb-3 dark:border-white/10">
+            <div className={d('mb-1 border-b border-stone-200 px-3 pt-2 pb-3 dark:border-white/10')}>
               <div className="truncate text-sm font-semibold">{profile.display_name || profile.username}</div>
               <div className="truncate text-xs text-stone-500">@{profile.username}</div>
             </div>
           )}
           {profile && (
-            <Link role="menuitem" to={`/u/${profile.username}`} onClick={close} className={item}>
+            <Link role="menuitem" to={`/u/${profile.username}`} onClick={close} className={d(item)}>
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-stone-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
@@ -114,7 +137,7 @@ function UserMenu() {
               {t.viewProfile}
             </Link>
           )}
-          <Link role="menuitem" to="/perfil" onClick={close} className={item}>
+          <Link role="menuitem" to="/perfil" onClick={close} className={d(item)}>
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-stone-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
@@ -122,14 +145,14 @@ function UserMenu() {
             {t.settings}
           </Link>
           {profile?.is_admin && (
-            <Link role="menuitem" to="/admin" onClick={close} className={item}>
+            <Link role="menuitem" to="/admin" onClick={close} className={d(item)}>
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-stone-500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
                 <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" />
               </svg>
               {t.admin}
             </Link>
           )}
-          <div className="my-1 border-t border-stone-200 dark:border-white/10" />
+          <div className={d('my-1 border-t border-stone-200 dark:border-white/10')} />
           <button
             role="menuitem"
             type="button"
@@ -138,7 +161,7 @@ function UserMenu() {
               void signOut()
               navigate('/explorar')
             }}
-            className={`${item} text-red-600`}
+            className={`${d(item)} text-red-600`}
           >
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
