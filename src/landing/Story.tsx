@@ -24,11 +24,11 @@ const STEPS = [
 
 /** Stickers floating around the headline; `dx`/`dy` is where they fly off to when you scroll. */
 const FLOATERS = [
-  { id: 'hola', pos: 'left-[6%] top-[63%] md:left-[5%] md:top-[19%]', rot: -9, size: 'w-[9vw] min-w-[84px] max-w-[150px]', dx: -1, dy: -0.4, d: '0s', mobile: true },
+  { id: 'hola', pos: 'left-[6%] bottom-[18svh] lg:bottom-auto lg:left-[3%] lg:top-[19%]', rot: -9, size: 'w-[84px] sm:w-[110px] lg:w-[8vw] lg:max-w-[150px]', dx: -1, dy: -0.4, d: '0s', mobile: true },
   { id: 'cansao', pos: 'left-[11%] top-[60%]', rot: 7, size: 'w-[7.5vw] min-w-[70px] max-w-[124px]', dx: -1, dy: 0.5, d: '-2s', mobile: false },
-  { id: 'feliz', pos: 'right-[7%] top-[61%] md:right-[6%] md:top-[16%]', rot: 8, size: 'w-[8.5vw] min-w-[80px] max-w-[140px]', dx: 1, dy: -0.5, d: '-1s', mobile: true },
+  { id: 'feliz', pos: 'right-[7%] bottom-[19svh] lg:bottom-auto lg:right-[4%] lg:top-[16%]', rot: 8, size: 'w-[80px] sm:w-[104px] lg:w-[7.5vw] lg:max-w-[140px]', dx: 1, dy: -0.5, d: '-1s', mobile: true },
   { id: 'todoBien', pos: 'right-[12%] top-[58%]', rot: -6, size: 'w-[8vw] min-w-[76px] max-w-[132px]', dx: 1, dy: 0.4, d: '-3s', mobile: false },
-  { id: 'confundido', pos: 'right-[30%] top-[70%]', rot: 12, size: 'w-[5.5vw] min-w-[56px] max-w-[96px]', dx: 0.6, dy: 1, d: '-4s', mobile: false },
+  { id: 'confundido', pos: 'right-[22%] top-[72%]', rot: 12, size: 'w-[5.5vw] min-w-[56px] max-w-[96px]', dx: 0.6, dy: 1, d: '-4s', mobile: false },
 ]
 
 /** Bars of the full-width waveform shown behind the phone in the "sound" step. */
@@ -105,7 +105,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
     const ph = phone.current
     if (ph) {
       const r = ph.offsetHeight
-      const centredTop = window.matchMedia('(min-width: 768px)').matches ? (vh - r) / 2 : vh * 0.27
+      const centredTop = window.matchMedia('(min-width: 1024px)').matches ? (vh - r) / 2 : vh * 0.27
       const start = vh * 0.84 - centredTop
       ph.style.transform = `translate3d(0, ${lerp(start, 0, e)}px, 0) scale(${lerp(0.92, 1, e)})`
     }
@@ -173,7 +173,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
 
         {/* full-width waveform behind the phone */}
         <div
-          className={`absolute inset-x-0 bottom-[18svh] flex h-[18svh] md:bottom-[4svh] md:h-[24svh] items-center gap-[0.35vw] px-[2vw] transition-opacity duration-700 ${
+          className={`absolute inset-x-0 bottom-[18svh] flex h-[18svh] lg:bottom-[4svh] lg:h-[24svh] items-center gap-[0.35vw] px-[2vw] transition-opacity duration-700 ${
             sound ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden
@@ -195,7 +195,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
           </div>
           <h1
             className="font-display text-center leading-[0.84] font-extrabold tracking-[-0.045em]"
-            style={{ fontSize: 'clamp(54px, min(11.5vw, 18.5svh), 188px)' }}
+            style={{ fontSize: 'clamp(34px, min(13vw, 18.5svh), 188px)' }}
           >
             <span className="block">Stickers</span>
             <span className="flex items-center justify-center gap-[0.14em]">
@@ -224,7 +224,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
           <div
             key={f.id}
             ref={(el) => void (floaters.current[i] = el)}
-            className={`absolute ${f.pos} ${f.size} ${f.mobile ? '' : 'hidden md:block'} will-change-transform`}
+            className={`absolute ${f.pos} ${f.size} ${f.mobile ? 'max-[359px]:hidden' : 'hidden lg:block'} will-change-transform`}
           >
             <FloatingSticker id={f.id} className="w-full" rot={f.rot} d={f.d} />
           </div>
@@ -237,7 +237,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
             <div key={s.tab} className={`pointer-events-none absolute inset-0 ${fg} transition-colors duration-700`} aria-hidden={i !== step}>
               {/* desktop: left and right of the phone */}
               <div
-                className="step-word absolute top-1/2 hidden -translate-y-1/2 text-right md:block"
+                className="step-word absolute top-1/2 hidden -translate-y-1/2 text-right lg:block"
                 data-state={state}
                 style={{ right: 'calc(50% + 18svh + 3.5vw)' }}
               >
@@ -250,7 +250,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
                 <p className="mt-5 ml-auto max-w-[19rem] text-[15px] leading-relaxed opacity-70">{s.text}</p>
               </div>
               <div
-                className="step-word absolute top-1/2 hidden -translate-y-1/2 md:block"
+                className="step-word absolute top-1/2 hidden -translate-y-1/2 lg:block"
                 data-state={state}
                 style={{ left: 'calc(50% + 18svh + 3.5vw)', transitionDelay: i === step ? '80ms' : '0ms' }}
               >
@@ -261,13 +261,13 @@ export function Story({ onCreate }: { onCreate: () => void }) {
                 </div>
               </div>
               {/* mobile: above the phone, text below */}
-              <div className="step-word absolute inset-x-0 top-[10svh] px-4 text-center md:hidden" data-state={state}>
+              <div className="step-word absolute inset-x-0 top-[10svh] px-4 text-center lg:hidden" data-state={state}>
                 <div className="mb-2 font-mono text-[11px] tracking-[0.2em] uppercase opacity-60">0{i + 1} / 04</div>
-                <div className="font-display text-[13vw] leading-[0.85] font-extrabold tracking-[-0.03em] uppercase" style={{ fontStretch: '78%' }}>
+                <div className="font-display leading-[0.85] font-extrabold tracking-[-0.03em] whitespace-nowrap uppercase" style={{ fontStretch: '78%', fontSize: 'min(9.6vw, 6svh)' }}>
                   {s.left} {s.right.join(' ')}
                 </div>
               </div>
-              <p className="step-word absolute inset-x-0 bottom-[3svh] mx-auto max-w-[22rem] px-6 text-center text-[13px] leading-snug opacity-75 md:hidden" data-state={state}>
+              <p className="step-word absolute inset-x-0 bottom-[3svh] mx-auto max-w-[22rem] px-6 text-center text-[13px] leading-snug opacity-75 lg:hidden" data-state={state}>
                 {s.text}
               </p>
             </div>
@@ -276,9 +276,9 @@ export function Story({ onCreate }: { onCreate: () => void }) {
 
         {/* the phone */}
         {/* decorative: its untransformed box would otherwise sit over the hero buttons and eat their clicks */}
-        <div className="pointer-events-none absolute top-[27svh] left-1/2 -translate-x-1/2 md:top-1/2 md:-translate-y-1/2">
+        <div className="pointer-events-none absolute top-[27svh] left-1/2 -translate-x-1/2 lg:top-1/2 lg:-translate-y-1/2">
           <div ref={phone} className="will-change-transform">
-            <Phone className="h-[58svh] md:h-[min(76svh,800px)]">
+            <Phone className="h-[58svh] lg:h-[min(76svh,800px)]">
               <div className="relative h-full">
                 {(['chat', 0, 1, 2] as const).map((k) => (
                   <div key={k} className="phone-screen absolute inset-0" data-on={screen === k} aria-hidden={screen !== k}>
@@ -292,7 +292,7 @@ export function Story({ onCreate }: { onCreate: () => void }) {
 
         {/* step tabs */}
         <nav
-          className={`absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-ink-2/90 p-1.5 text-[13px] ring-1 ring-white/10 transition-all duration-500 md:flex ${
+          className={`absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-ink-2/90 p-1.5 text-[13px] ring-1 ring-white/10 transition-all duration-500 lg:flex ${
             step >= 0 ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
           }`}
           aria-label="Pasos"
