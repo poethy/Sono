@@ -94,9 +94,13 @@ function Results({ result }: { result: ExportResult }) {
   const share = (file: File) => navigator.share({ files: [file] }).catch(() => undefined)
 
   return (
-    <div className="space-y-6">
+    <div>
+      <h1 className="font-display mb-5 text-[34px] leading-[0.95] font-extrabold tracking-[-0.04em] sm:text-[48px]">
+        Tu sticker está <span className="rounded-[0.15em] bg-volt px-[0.1em] text-ink">listo.</span>
+      </h1>
+      {/* On phones the WhatsApp steps come right after the MP4, which is what most people need; the WebP goes last. */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="card">
+        <div className="card order-1">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="font-semibold">Video con sonido</h2>
             <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-700">Para WhatsApp</span>
@@ -115,7 +119,7 @@ function Results({ result }: { result: ExportResult }) {
           </div>
         </div>
 
-        <div className="card">
+        <div className="card order-3 sm:order-2">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="font-semibold">Sticker WebP</h2>
             <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:bg-stone-800 dark:text-stone-300">
@@ -142,9 +146,8 @@ function Results({ result }: { result: ExportResult }) {
             )}
           </div>
         </div>
-      </div>
 
-      <div className="card">
+      <div className="card order-2 sm:order-3 sm:col-span-2">
         <h2 className="font-semibold">Cómo convertirlo en sticker con sonido</h2>
         <ol className="mt-3 space-y-2 text-sm text-stone-700 dark:text-stone-300">
           {[
@@ -161,11 +164,12 @@ function Results({ result }: { result: ExportResult }) {
             </li>
           ))}
         </ol>
-        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+        <p className="mt-4 rounded-2xl bg-stone-100 p-3.5 text-xs leading-relaxed text-stone-700 dark:bg-stone-800 dark:text-stone-300">
           Los stickers con sonido se están activando poco a poco en WhatsApp (versiones beta de finales de 2026). Si aún no ves
           la opción de audio al crear un sticker, actualiza la app o espera a que llegue a tu cuenta. El WebP sirve para packs de
           stickers clásicos y no lleva sonido.
         </p>
+      </div>
       </div>
     </div>
   )
