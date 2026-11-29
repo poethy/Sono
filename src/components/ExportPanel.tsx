@@ -19,6 +19,32 @@ function canShareFile(file: File) {
   return typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
 }
 
+/** iPhone/iPad, including iPadOS which reports itself as a Mac. */
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const isAndroid = () => /Android/i.test(navigator.userAgent)
+
+type Platform = 'ios-share' | 'ios' | 'android' | 'desktop'
+
+/**
+ * Where a downloaded MP4 ends up decides how we tell people to get it into the gallery, which is
+ * where WhatsApp's "Create sticker" picks it from:
+ * - iPhone: a download goes to the Files app, not Photos. The share sheet's "Save Video" puts it
+ *   in Photos directly, so that becomes the main button when sharing files is supported.
+ * - Android: downloads land in the Downloads folder, which gallery apps already show.
+ */
+function detectPlatform(file: File): Platform {
+  if (isIOS()) return canShareFile(file) ? 'ios-share' : 'ios'
+  if (isAndroid()) return 'android'
+  return 'desktop'
+}
+
+const FIRST_STEP: Record<Platform, string> = {
+  'ios-share': 'Toca «Guardar en el teléfono» y elige «Guardar video»: queda en tu app Fotos.',
+  ios: 'Descarga el MP4. Ábrelo en la app Archivos (carpeta Descargas), toca compartir y elige «Guardar video» para pasarlo a Fotos.',
+  android: 'Descarga el MP4: queda en la carpeta Descargas y aparece en tu galería.',
+  desktop: 'Descarga el MP4 y pásalo a la galería de tu teléfono (o abre Sono desde el teléfono y créalo ahí).',
+}
+
 export function ExportPanel({ project, onBack, onRestart }: Props) {
   const [state, setState] = useState<State>({ status: 'working', progress: 0, stage: 'Cargando el motor de video…' })
   const [attempt, setAttempt] = useState(0)
@@ -92,6 +118,7 @@ function Results({ result }: { result: ExportResult }) {
   const webpFile = useMemo(() => new File([result.webp], 'sticker.webp', { type: 'image/webp' }), [result.webp])
 
   const share = (file: File) => navigator.share({ files: [file] }).catch(() => undefined)
+  const platform = useMemo(() => detectPlatform(mp4File), [mp4File])
 
   return (
     <div>
@@ -107,16 +134,27 @@ function Results({ result }: { result: ExportResult }) {
           </div>
           <p className="mb-3 text-xs text-stone-500">MP4 · 512×512 · {formatBytes(result.mp4.size)}</p>
           <video src={mp4Url} controls loop playsInline className="aspect-square w-full rounded-xl bg-black" />
-          <div className="mt-3 flex gap-2">
-            <a className="btn-primary flex-1" href={mp4Url} download={mp4File.name}>
-              Descargar MP4
-            </a>
-            {canShareFile(mp4File) && (
-              <button className="btn-ghost" onClick={() => share(mp4File)}>
-                Compartir
+          {platform === 'ios-share' ? (
+            <div className="mt-3">
+              <button className="btn-primary w-full py-3" onClick={() => share(mp4File)}>
+                Guardar en el teléfono
               </button>
-            )}
-          </div>
+              <a className="mt-2 block text-center text-sm text-stone-500 hover:underline" href={mp4Url} download={mp4File.name}>
+                o descargar el archivo
+              </a>
+            </div>
+          ) : (
+            <div className="mt-3 flex gap-2">
+              <a className="btn-primary flex-1" href={mp4Url} download={mp4File.name}>
+                Descargar MP4
+              </a>
+              {canShareFile(mp4File) && (
+                <button className="btn-ghost" onClick={() => share(mp4File)}>
+                  Compartir
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="card order-3 sm:order-2">
@@ -151,7 +189,7 @@ function Results({ result }: { result: ExportResult }) {
         <h2 className="font-semibold">Cómo convertirlo en sticker con sonido</h2>
         <ol className="mt-3 space-y-2 text-sm text-stone-700 dark:text-stone-300">
           {[
-            'Descarga el MP4 (o usa Compartir) y guárdalo en la galería de tu teléfono.',
+            FIRST_STEP[platform],
             'En WhatsApp, abre un chat y toca el icono de stickers.',
             'Toca «Crear sticker» y elige el video que guardaste.',
             'Mantén el sonido original (icono de audio arriba) y guarda el sticker.',
