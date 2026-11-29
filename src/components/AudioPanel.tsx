@@ -12,10 +12,18 @@ interface Props {
 
 const MAX_RECORDING = 15
 
+/**
+ * Audio files only, with explicit extensions. Mixing in video/* makes Android open the photo
+ * picker (videos only, no Downloads or Music folders) and the extensions stop iOS Files from
+ * greying out MP3s, so audio from another video gets its own picker below.
+ */
+const AUDIO_ACCEPT = 'audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.amr'
+
 export function AudioPanel({ project, dispatch }: Props) {
   const src = project.source!
   const isImage = src.kind === 'image'
   const fileInput = useRef<HTMLInputElement>(null)
+  const videoInput = useRef<HTMLInputElement>(null)
   const recorder = useRef<RecorderHandle | null>(null)
   const [recording, setRecording] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -61,6 +69,11 @@ export function AudioPanel({ project, dispatch }: Props) {
     const rec = await r.stop()
     const clip = await loadAudioClip(rec.blob, 'grabacion', rec.duration)
     dispatch({ type: 'audio', clip })
+  }
+
+  const onPicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    void pickFile(e.target.files?.[0])
+    e.target.value = ''
   }
 
   const pickFile = async (file?: File) => {
@@ -129,6 +142,12 @@ export function AudioPanel({ project, dispatch }: Props) {
                 </svg>
                 Grabar
               </button>
+              <button
+                className="col-span-2 text-center text-xs text-stone-500 underline-offset-2 hover:underline"
+                onClick={() => videoInput.current?.click()}
+              >
+                o usa el sonido de otro video
+              </button>
             </div>
           )}
           {recording && (
@@ -179,16 +198,8 @@ export function AudioPanel({ project, dispatch }: Props) {
               )}
             </>
           )}
-          <input
-            ref={fileInput}
-            type="file"
-            accept="audio/*,video/*"
-            className="hidden"
-            onChange={(e) => {
-              void pickFile(e.target.files?.[0])
-              e.target.value = ''
-            }}
-          />
+          <input ref={fileInput} type="file" accept={AUDIO_ACCEPT} className="hidden" onChange={onPicked} />
+          <input ref={videoInput} type="file" accept="video/*" className="hidden" onChange={onPicked} />
         </div>
       )}
 
