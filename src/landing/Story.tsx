@@ -65,7 +65,7 @@ function FloatingSticker({ id, className, rot, d }: { id: string; className: str
           src={s.src}
           alt=""
           draggable={false}
-          className="aspect-square w-full rounded-[22%] object-cover shadow-[0_18px_40px_-12px_rgba(40,30,10,0.45)] ring-[5px] ring-white"
+          className="aspect-square w-full rounded-[22%] object-cover shadow-[0_18px_40px_-12px_rgba(40,30,10,0.45)]"
         />
         <span className="absolute -top-2.5 -right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-ink text-volt shadow-lg">
           <span className="sound-ring absolute inset-0 rounded-full border-2 border-ink" />
