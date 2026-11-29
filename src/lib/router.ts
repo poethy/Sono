@@ -14,6 +14,7 @@ export type Route =
   | { name: 'me' }
   | { name: 'admin' }
   | { name: 'authCallback' }
+  | { name: 'privacy' }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -28,6 +29,7 @@ export function matchRoute(pathname: string): Route {
   if (a === 'perfil' || a === 'me') return { name: 'me' }
   if (a === 'admin') return { name: 'admin' }
   if (a === 'auth' && b === 'callback') return { name: 'authCallback' }
+  if (a === 'privacidad' || a === 'privacy') return { name: 'privacy' }
   return { name: 'landing' }
 }
 

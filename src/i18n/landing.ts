@@ -99,6 +99,7 @@ const es = {
     credit: 'Diseño y desarrollo',
     repo: 'Código abierto · Ver en GitHub',
     disclaimer: 'Sono no está afiliado a WhatsApp ni a Meta.',
+    privacy: 'Privacidad',
     madeIn: (year: number) => `Hecho en el navegador · Sin servidores · ${year}`,
   },
   mock: {
@@ -212,6 +213,7 @@ const en: typeof es = {
     credit: 'Design and development',
     repo: 'Open source · View on GitHub',
     disclaimer: 'Sono is not affiliated with WhatsApp or Meta.',
+    privacy: 'Privacy',
     madeIn: (year: number) => `Made in the browser · No servers · ${year}`,
   },
   mock: {

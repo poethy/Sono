@@ -303,7 +303,12 @@ export function Landing({ onCreate }: { onCreate: () => void }) {
           </div>
         </div>
         <div className="mx-auto flex max-w-[1280px] flex-col gap-3 border-t border-white/10 pt-6 text-[13px] text-paper/45 md:flex-row md:justify-between">
-          <span>{t.footer.disclaimer}</span>
+          <span>
+            {t.footer.disclaimer}{' '}
+            <Link to="/privacidad" className="underline-offset-2 hover:text-paper hover:underline">
+              {t.footer.privacy}
+            </Link>
+          </span>
           <span>{t.footer.madeIn(new Date().getFullYear())}</span>
         </div>
         <div

@@ -8,6 +8,8 @@ import { TrimTimeline } from './components/TrimTimeline'
 import { Uploader } from './components/Uploader'
 import { useT } from './i18n'
 import { editorText } from './i18n/editor'
+import { Link } from './lib/router'
+import { legalText } from './i18n/legal'
 import { AUTHOR_NAME, AUTHOR_URL, REPO_URL } from './lib/credits'
 import { probeHasAudio } from './lib/exporters'
 import { loadFFmpeg } from './lib/ffmpeg'
@@ -24,6 +26,7 @@ export default function App({ onHome }: { onHome: () => void }) {
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
   const t = useT(editorText).app
+  const privacy = useT(legalText).title
 
   useEffect(() => {
     loadFFmpeg()
@@ -116,7 +119,11 @@ export default function App({ onHome }: { onHome: () => void }) {
         ·{' '}
         <a href={REPO_URL} target="_blank" rel="noopener" className="font-medium text-stone-600 underline-offset-2 hover:underline dark:text-stone-300">
           {t.openSource}
-        </a>
+        </a>{' '}
+        ·{' '}
+        <Link to="/privacidad" className="font-medium text-stone-600 underline-offset-2 hover:underline dark:text-stone-300">
+          {privacy}
+        </Link>
       </footer>
     </div>
   )

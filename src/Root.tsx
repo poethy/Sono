@@ -3,6 +3,7 @@ import { Admin } from './community/pages/Admin'
 import { Explore } from './community/pages/Explore'
 import { MyProfile } from './community/pages/MyProfile'
 import { ProfilePage } from './community/pages/ProfilePage'
+import { PrivacyPage } from './community/pages/PrivacyPage'
 import { StickerPage } from './community/pages/StickerPage'
 import { AuthCallback, AuthProvider } from './community/auth'
 import { supabase } from './community/supabase'
@@ -28,6 +29,8 @@ function Screen({ route }: { route: Route }) {
       return <Landing onCreate={() => navigate('/crear')} />
     case 'editor':
       return <App onHome={() => navigate('/')} />
+    case 'privacy':
+      return <PrivacyPage />
     default:
       if (!supabase) return <Unavailable />
   }

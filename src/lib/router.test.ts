@@ -10,6 +10,8 @@ describe('matchRoute', () => {
     expect(matchRoute('/perfil')).toEqual({ name: 'me' })
     expect(matchRoute('/admin')).toEqual({ name: 'admin' })
     expect(matchRoute('/auth/callback')).toEqual({ name: 'authCallback' })
+    expect(matchRoute('/privacidad')).toEqual({ name: 'privacy' })
+    expect(matchRoute('/privacy')).toEqual({ name: 'privacy' })
   })
   it('reads sticker ids and usernames', () => {
     expect(matchRoute('/s/0D1B2A3C-0000-4000-8000-00000000000A')).toEqual({ name: 'sticker', id: '0d1b2a3c-0000-4000-8000-00000000000a' })
